@@ -1,0 +1,250 @@
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.database.transactions import commit_transaction
+from app.models import Category, Product
+
+
+class ProductNotFoundError(Exception):
+    pass
+
+
+class ProductCategoryNotFoundError(Exception):
+    pass
+
+
+class DuplicateBarcodeError(Exception):
+    pass
+
+
+def _validate_category(
+    db: Session,
+    *,
+    shop_id: int,
+    category_id: int | None
+) -> None:
+    if category_id is None:
+        return
+    exists = db.scalar(
+        select(Category.id).where(
+            Category.id == category_id,
+            Category.shop_id == shop_id
+        )
+    )
+    if exists is None:
+        raise ProductCategoryNotFoundError
+
+
+def _get_product(
+    db: Session,
+    *,
+    shop_id: int,
+    product_id: int
+) -> Product:
+    product = db.scalar(
+        select(Product).where(
+            Product.id == product_id,
+            Product.shop_id == shop_id
+        )
+    )
+    if product is None:
+        raise ProductNotFoundError
+    return product
+
+
+def _raise_if_duplicate_barcode(
+    db: Session,
+    *,
+    shop_id: int,
+    barcode: str | None,
+    product_id: int | None = None
+) -> None:
+    if barcode is None:
+        return
+    statement = select(Product.id).where(
+        Product.shop_id == shop_id,
+        Product.barcode == barcode
+    )
+    if product_id is not None:
+        statement = statement.where(Product.id != product_id)
+    if db.scalar(statement) is not None:
+        raise DuplicateBarcodeError
+
+
+def _handle_barcode_integrity_error(
+    db: Session,
+    *,
+    shop_id: int,
+    barcode: str | None,
+    product_id: int | None = None
+) -> None:
+    db.rollback()
+    statement = select(Product.id).where(
+        Product.shop_id == shop_id,
+        Product.barcode == barcode
+    )
+    if product_id is not None:
+        statement = statement.where(Product.id != product_id)
+    if barcode is not None and db.scalar(statement) is not None:
+        raise DuplicateBarcodeError
+
+
+def create_product(
+    db: Session,
+    *,
+    shop_id: int,
+    values: dict
+) -> Product:
+    _validate_category(
+        db,
+        shop_id=shop_id,
+        category_id=values["category_id"]
+    )
+    _raise_if_duplicate_barcode(
+        db,
+        shop_id=shop_id,
+        barcode=values["barcode"]
+    )
+    product = Product(shop_id=shop_id, **values)
+    db.add(product)
+    try:
+        commit_transaction(db)
+    except IntegrityError as exc:
+        try:
+            _handle_barcode_integrity_error(
+                db,
+                shop_id=shop_id,
+                barcode=values["barcode"]
+            )
+        except DuplicateBarcodeError as duplicate:
+            raise duplicate from exc
+        raise
+    return product
+
+
+def list_products(
+    db: Session,
+    *,
+    shop_id: int,
+    offset: int,
+    limit: int,
+    search: str | None,
+    category_id: int | None,
+    is_active: bool
+) -> tuple[list[Product], int]:
+    filters = [
+        Product.shop_id == shop_id,
+        Product.is_active.is_(is_active)
+    ]
+    if search:
+        pattern = f"%{search.strip()}%"
+        filters.append(
+            or_(
+                Product.name.ilike(pattern),
+                Product.barcode.ilike(pattern)
+            )
+        )
+    if category_id is not None:
+        filters.append(Product.category_id == category_id)
+
+    total = db.scalar(
+        select(func.count()).select_from(Product).where(*filters)
+    ) or 0
+    products = list(
+        db.scalars(
+            select(Product)
+            .where(*filters)
+            .order_by(Product.id)
+            .offset(offset)
+            .limit(limit)
+        )
+    )
+    return products, total
+
+
+def get_product(
+    db: Session,
+    *,
+    shop_id: int,
+    product_id: int
+) -> Product:
+    return _get_product(db, shop_id=shop_id, product_id=product_id)
+
+
+def get_product_by_barcode(
+    db: Session,
+    *,
+    shop_id: int,
+    barcode: str
+) -> Product:
+    product = db.scalar(
+        select(Product).where(
+            Product.shop_id == shop_id,
+            Product.barcode == barcode,
+            Product.is_active.is_(True)
+        )
+    )
+    if product is None:
+        raise ProductNotFoundError
+    return product
+
+
+def update_product(
+    db: Session,
+    *,
+    shop_id: int,
+    product_id: int,
+    values: dict
+) -> Product:
+    product = _get_product(
+        db,
+        shop_id=shop_id,
+        product_id=product_id
+    )
+    if "category_id" in values:
+        _validate_category(
+            db,
+            shop_id=shop_id,
+            category_id=values["category_id"]
+        )
+    barcode = values.get("barcode", product.barcode)
+    _raise_if_duplicate_barcode(
+        db,
+        shop_id=shop_id,
+        barcode=barcode,
+        product_id=product_id
+    )
+
+    for field, value in values.items():
+        setattr(product, field, value)
+    try:
+        commit_transaction(db)
+    except IntegrityError as exc:
+        try:
+            _handle_barcode_integrity_error(
+                db,
+                shop_id=shop_id,
+                barcode=barcode,
+                product_id=product_id
+            )
+        except DuplicateBarcodeError as duplicate:
+            raise duplicate from exc
+        raise
+    return product
+
+
+def deactivate_product(
+    db: Session,
+    *,
+    shop_id: int,
+    product_id: int
+) -> None:
+    product = _get_product(
+        db,
+        shop_id=shop_id,
+        product_id=product_id
+    )
+    if product.is_active:
+        product.is_active = False
+        commit_transaction(db)
