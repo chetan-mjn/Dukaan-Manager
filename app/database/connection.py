@@ -1,7 +1,8 @@
-from sqlalchemy import engine, create_engine
+from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
+
 
 class Base(DeclarativeBase):
     pass
@@ -9,11 +10,13 @@ class Base(DeclarativeBase):
 
 engine = create_engine(
     settings.DATABASE_URL,
-    echo=True
+    echo=settings.SQL_ECHO,
+    hide_parameters=True
 )
 
 SessionLocal = sessionmaker(
     bind=engine,
-    sutoflush=False,
-    autocommit=False
+    autoflush=False,
+    autocommit=False,
+    expire_on_commit=False
 )
