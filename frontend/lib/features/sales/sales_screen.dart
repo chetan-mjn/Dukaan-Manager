@@ -21,12 +21,30 @@ class _SalesScreenState extends State<SalesScreen> {
   final TextEditingController _discountController =
       TextEditingController(text: '0');
 
+  final TextEditingController _searchController =
+    TextEditingController();
+
   final List<Map<String, dynamic>> _products = [
     {'id': 'P001', 'name': 'Rice', 'price': 60.0},
     {'id': 'P002', 'name': 'Sugar', 'price': 45.0},
     {'id': 'P003', 'name': 'Wheat Flour', 'price': 40.0},
     {'id': 'P004', 'name': 'Cooking Oil', 'price': 150.0},
   ];
+
+  List<Map<String, dynamic>> get _filteredProducts {
+  final query = _searchController.text.trim().toLowerCase();
+
+  if (query.isEmpty) {
+    return _products;
+  }
+
+  return _products.where((product) {
+    final name = product['name'].toString().toLowerCase();
+    final id = product['id'].toString().toLowerCase();
+
+    return name.contains(query) || id.contains(query);
+  }).toList();
+}
 
   final List<SaleItem> _cart = [
     SaleItem(
@@ -50,14 +68,40 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
-  double get discount {
-    final enteredDiscount =
-        double.tryParse(_discountController.text) ?? 0;
+  String? get discountError {
+  final input = _discountController.text.trim();
 
-    return enteredDiscount.clamp(0, subtotal).toDouble();
+  if (input.isEmpty) {
+    return null;
   }
 
-  double get grandTotal => subtotal - discount;
+  final enteredDiscount = double.tryParse(input);
+
+  if (enteredDiscount == null || !enteredDiscount.isFinite) {
+    return 'Please enter a valid discount.';
+  }
+
+  if (enteredDiscount < 0) {
+    return 'Discount cannot be negative.';
+  }
+
+  if (enteredDiscount > subtotal) {
+    return 'Discount cannot exceed the subtotal.';
+  }
+
+  return null;
+}
+
+double get discount {
+  if (discountError != null) {
+    return 0;
+  }
+
+  return double.tryParse(_discountController.text.trim()) ?? 0;
+}
+
+double get grandTotal => subtotal - discount;
+
 
   String formatPrice(double amount) {
     return '₹${amount.toStringAsFixed(2)}';
@@ -112,6 +156,7 @@ class _SalesScreenState extends State<SalesScreen> {
   @override
   void dispose() {
     _discountController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -161,67 +206,129 @@ class _SalesScreenState extends State<SalesScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                SizedBox(
-                  height: 125,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _products.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: 12),
-                    itemBuilder: (context, index) {
-                      final product = _products[index];
+          TextField(
+  controller: _searchController,
+  decoration: InputDecoration(
+    hintText: 'Search products by name or ID...',
+    errorText: discountError,
+    prefixIcon: const Icon(
+      Icons.search,
+      color: forestGreen,
+    ),
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: sageGreen),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: sageGreen),
+    ),
+    suffixIcon: _searchController.text.isNotEmpty
+        ? IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () {
+              setState(() {
+                _searchController.clear();
+              });
+            },
+          )
+        : null,
+  ),
+  onChanged: (_) => setState(() {}),
+),
 
-                      return Container(
-                        width: 155,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: sageGreen),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              product['name'],
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: forestGreen,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(formatPrice(product['price'])),
-                            const Spacer(),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 32,
-                              child: ElevatedButton(
-                                onPressed: () => addProduct(product),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: forestGreen,
-                                  foregroundColor: Colors.white,
-                                  padding: EdgeInsets.zero,
-                                ),
-                                child: const Text('Add +'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+const SizedBox(height: 12),
+
+             
+                 
+if (_filteredProducts.isEmpty)
+  Container(
+    height: 125,
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: sageGreen),
+    ),
+    child: const Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.search_off,
+          size: 32,
+          color: forestGreen,
+        ),
+        SizedBox(height: 8),
+        Text(
+          'No products found',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: forestGreen,
+          ),
+        ),
+        Text(
+          'Try another product name or ID.',
+          style: TextStyle(
+            color: Colors.black54,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    ),
+  )
+else
+  SizedBox(
+    height: 125,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: _filteredProducts.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 12),
+      itemBuilder: (context, index) {
+        final product = _filteredProducts[index];
+
+        return Container(
+          width: 155,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: sageGreen),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                product['name'],
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: forestGreen,
                 ),
-
-                const SizedBox(height: 24),
-
-                // Shopping cart
-                const Text(
-                  'YOUR CART',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: forestGreen,
+              ),
+              const Spacer(),
+              Text(formatPrice(product['price'])),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                height: 32,
+                child: ElevatedButton(
+                  onPressed: () => addProduct(product),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: forestGreen,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.zero,
                   ),
+                  child: const Text('Add +'),
                 ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  ),
+
                 const SizedBox(height: 12),
 
                 Container(
@@ -362,7 +469,7 @@ class _SalesScreenState extends State<SalesScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton.icon(
-                    onPressed: _cart.isEmpty
+                    onPressed: _cart.isEmpty || discountError != null
     ? null
     : () {
         final sale = Sale(
