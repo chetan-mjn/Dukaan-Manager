@@ -1,30 +1,102 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:frontend/main.dart';
+import 'package:frontend/features/sales/invoice_preview_screen.dart';
+import 'package:frontend/models/sale.dart';
+import 'package:frontend/models/sale_item.dart';
+
+Sale createSampleSale() {
+  return Sale(
+    saleId: 'INV-001',
+    saleDate: DateTime(2026, 12, 17),
+    discount: 10,
+    items: [
+      SaleItem(
+        productId: 'P001',
+        productName: 'Rice',
+        quantity: 2,
+        unitPrice: 60,
+      ),
+      SaleItem(
+        productId: 'P002',
+        productName: 'Sugar',
+        quantity: 1,
+        unitPrice: 45,
+      ),
+    ],
+  );
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Invoice Preview Tests', () {
+    testWidgets('calculates subtotal and discount correctly',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoicePreviewScreen(
+            sale: createSampleSale(),
+          ),
+        ),
+      );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(find.text('₹165.00'), findsOneWidget);
+      expect(find.text('- ₹10.00'), findsOneWidget);
+      expect(find.text('₹155.00'), findsWidgets);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    testWidgets('calculates tax and balance due correctly',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoicePreviewScreen(
+            sale: createSampleSale(),
+          ),
+        ),
+      );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      // Illustrative test rate, not an approved GST rate.
+      final taxField = find.byType(TextField).at(0);
+
+      await tester.ensureVisible(taxField);
+      await tester.pumpAndSettle();
+      await tester.enterText(taxField, '5');
+      await tester.pumpAndSettle();
+
+      expect(find.text('₹7.75'), findsOneWidget);
+      expect(find.text('₹162.75'), findsNWidgets(2));
+
+      final receivedField = find.byType(TextField).at(1);
+
+      await tester.ensureVisible(receivedField);
+      await tester.pumpAndSettle();
+      await tester.enterText(receivedField, '160');
+      await tester.pumpAndSettle();
+
+      expect(find.text('₹2.75'), findsOneWidget);
+    });
+
+    testWidgets('rounds invoice amounts to two decimal places',
+        (tester) async {
+      final sale = Sale(
+        saleId: 'INV-002',
+        saleDate: DateTime(2026, 12, 17),
+        items: [
+          SaleItem(
+            productId: 'P003',
+            productName: 'Test Product',
+            quantity: 1,
+            unitPrice: 1.125,
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoicePreviewScreen(sale: sale),
+        ),
+      );
+
+      expect(find.text('₹1.13'), findsWidgets);
+    });
   });
 }

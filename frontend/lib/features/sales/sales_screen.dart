@@ -1,6 +1,7 @@
-
 import 'package:material_ui/material_ui.dart';
 import '../../models/sale_item.dart';
+import '../../models/sale.dart';
+import 'invoice_preview_screen.dart';
 
 
 
@@ -362,16 +363,24 @@ class _SalesScreenState extends State<SalesScreen> {
                   height: 52,
                   child: ElevatedButton.icon(
                     onPressed: _cart.isEmpty
-                        ? null
-                        : () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Demo only: sale is not saved yet.',
-                                ),
-                              ),
-                            );
-                          },
+    ? null
+    : () {
+        final sale = Sale(
+          saleId: 'INV-${DateTime.now().millisecondsSinceEpoch}',
+          items: List<SaleItem>.from(_cart),
+          saleDate: DateTime.now(),
+          discount: discount,
+        );
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => InvoicePreviewScreen(
+              sale: sale,
+            ),
+          ),
+        );
+      },
                     icon: const Icon(Icons.receipt_long),
                     label: const Text(
                       'Complete Sale',
