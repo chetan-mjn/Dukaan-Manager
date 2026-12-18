@@ -99,4 +99,53 @@ void main() {
       expect(find.text('₹1.13'), findsWidgets);
     });
   });
+    group('Invoice Details Tests', () {
+    testWidgets('displays invoice reference and date correctly',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoicePreviewScreen(
+            sale: createSampleSale(),
+          ),
+        ),
+      );
+
+      expect(find.text('INV-001'), findsOneWidget);
+      expect(find.text('17/12/2026'), findsOneWidget);
+    });
+
+    testWidgets('displays shop and customer details correctly',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoicePreviewScreen(
+            sale: createSampleSale(),
+            shopName: 'My Grocery Store',
+            shopAddress: 'Vadodara, Gujarat',
+            shopPhone: '9876543210',
+            customerName: 'Test Customer',
+          ),
+        ),
+      );
+
+      expect(find.text('My Grocery Store'), findsOneWidget);
+      expect(find.text('Vadodara, Gujarat'), findsOneWidget);
+      expect(find.text('9876543210'), findsOneWidget);
+      expect(find.text('Test Customer'), findsOneWidget);
+    });
+
+    testWidgets('displays all purchased products correctly',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: InvoicePreviewScreen(
+            sale: createSampleSale(),
+          ),
+        ),
+      );
+
+      expect(find.text('Rice'), findsOneWidget);
+      expect(find.text('Sugar'), findsOneWidget);
+    });
+  });
 }

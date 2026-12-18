@@ -1,6 +1,11 @@
-
 import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
 import '../../models/sale.dart';
 
 const Color invoiceGreen = Color(0xFF214D3D);
@@ -92,6 +97,120 @@ class _InvoicePreviewScreenState
         '${date.month.toString().padLeft(2, '0')}/'
         '${date.year}';
   }
+
+  Future<Uint8List> _generateInvoicePdf(PdfPageFormat format) async {
+  final pdf = pw.Document();
+
+  pdf.addPage(
+    pw.MultiPage(
+      pageFormat: format,
+      margin: const pw.EdgeInsets.all(32),
+      build: (context) => [
+        pw.Center(
+          child: pw.Text(
+            widget.shopName,
+            style: pw.TextStyle(
+              fontSize: 24,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ),
+        pw.SizedBox(height: 6),
+        pw.Center(child: pw.Text(widget.shopAddress)),
+        pw.Center(child: pw.Text(widget.shopPhone)),
+        pw.SizedBox(height: 25),
+
+        pw.Text(
+          'INVOICE',
+          style: pw.TextStyle(
+            fontSize: 20,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
+        pw.SizedBox(height: 10),
+
+        pw.Text('Invoice Reference: ${widget.sale.saleId}'),
+        pw.Text('Invoice Date: $invoiceDate'),
+        pw.Text('Customer: ${widget.customerName ?? 'Walk-in Customer'}'),
+
+        pw.SizedBox(height: 20),
+
+        pw.TableHelper.fromTextArray(
+          headers: ['Product', 'Quantity', 'Unit Price', 'Total'],
+          data: widget.sale.items.map((item) {
+            return [
+              item.productName,
+              item.quantity.toString(),
+              'INR ${item.unitPrice.toStringAsFixed(2)}',
+              'INR ${item.totalPrice.toStringAsFixed(2)}',
+            ];
+          }).toList(),
+          headerStyle: pw.TextStyle(
+            fontWeight: pw.FontWeight.bold,
+          ),
+          headerDecoration: const pw.BoxDecoration(
+            color: PdfColors.grey300,
+          ),
+          cellAlignment: pw.Alignment.centerLeft,
+          cellPadding: const pw.EdgeInsets.all(8),
+        ),
+
+        pw.SizedBox(height: 20),
+
+        pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              pw.Text('Subtotal: INR ${subtotal.toStringAsFixed(2)}'),
+              pw.SizedBox(height: 5),
+              pw.Text('Discount: INR ${discount.toStringAsFixed(2)}'),
+              pw.SizedBox(height: 5),
+              pw.Text(
+                'Taxable Amount: INR ${taxableAmount.toStringAsFixed(2)}',
+              ),
+              pw.SizedBox(height: 5),
+              pw.Text('Tax Rate: ${taxRate.toStringAsFixed(2)}%'),
+              pw.SizedBox(height: 5),
+              pw.Text('Tax Amount: INR ${taxAmount.toStringAsFixed(2)}'),
+              pw.Divider(),
+              pw.Text(
+                'Grand Total: INR ${grandTotal.toStringAsFixed(2)}',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 8),
+              pw.Text(
+                'Amount Received: INR ${amountReceived.toStringAsFixed(2)}',
+              ),
+              pw.Text(
+                'Balance Due: INR ${balanceDue.toStringAsFixed(2)}',
+              ),
+              if (changeDue > 0)
+                pw.Text(
+                  'Change to Return: INR ${changeDue.toStringAsFixed(2)}',
+                ),
+            ],
+          ),
+        ),
+
+        pw.SizedBox(height: 35),
+        pw.Center(
+          child: pw.Text(
+            'Thank you for shopping with us!',
+            style: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  return pdf.save();
+}
 
   @override
   void dispose() {
@@ -391,22 +510,63 @@ class _InvoicePreviewScreenState
 
                 const SizedBox(height: 20),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton.icon(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back),
-                    label: const Text('Back to Sales'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: invoiceGreen,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                ),
+               Row(
+  children: [
+    Expanded(
+      child: ElevatedButton.icon(
+        onPressed: () async {
+          await Printing.layoutPdf(
+            onLayout: _generateInvoicePdf,
+          );
+        },
+        icon: const Icon(Icons.print),
+        label: const Text('Print'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: invoiceGreen,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+      ),
+    ),
+    const SizedBox(width: 10),
+    Expanded(
+      child: ElevatedButton.icon(
+        onPressed: () async {
+          final bytes = await _generateInvoicePdf(PdfPageFormat.a4);
+
+          await Printing.sharePdf(
+            bytes: bytes,
+            filename: 'invoice_${widget.sale.saleId}.pdf',
+          );
+        },
+        icon: const Icon(Icons.share),
+        label: const Text('Share PDF'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: invoiceGreen,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+      ),
+    ),
+  ],
+),
+const SizedBox(height: 12),
+SizedBox(
+  width: double.infinity,
+  height: 50,
+  child: ElevatedButton.icon(
+    onPressed: () => Navigator.pop(context),
+    icon: const Icon(Icons.arrow_back),
+    label: const Text('Back to Sales'),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: invoiceGreen,
+      foregroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+    ),
+  ),
+),
 
                 const SizedBox(height: 20),
               ],
