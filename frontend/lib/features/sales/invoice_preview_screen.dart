@@ -29,17 +29,15 @@ class InvoicePreviewScreen extends StatefulWidget {
   });
 
   @override
-  State<InvoicePreviewScreen> createState() =>
-      _InvoicePreviewScreenState();
+  State<InvoicePreviewScreen> createState() => _InvoicePreviewScreenState();
 }
 
-class _InvoicePreviewScreenState
-    extends State<InvoicePreviewScreen> {
-  final TextEditingController _taxController =
-      TextEditingController(text: '0');
+class _InvoicePreviewScreenState extends State<InvoicePreviewScreen> {
+  final TextEditingController _taxController = TextEditingController(text: '0');
 
-  final TextEditingController _receivedController =
-      TextEditingController(text: '0');
+  final TextEditingController _receivedController = TextEditingController(
+    text: '0',
+  );
 
   double get subtotal => widget.sale.subtotal;
 
@@ -69,21 +67,16 @@ class _InvoicePreviewScreenState
   }
 
   double get amountReceived {
-    final value =
-        double.tryParse(_receivedController.text) ?? 0;
+    final value = double.tryParse(_receivedController.text) ?? 0;
     return math.max(0, value).toDouble();
   }
 
   double get balanceDue {
-    return roundCurrency(
-      math.max(0, grandTotal - amountReceived).toDouble(),
-    );
+    return roundCurrency(math.max(0, grandTotal - amountReceived).toDouble());
   }
 
   double get changeDue {
-    return roundCurrency(
-      math.max(0, amountReceived - grandTotal).toDouble(),
-    );
+    return roundCurrency(math.max(0, amountReceived - grandTotal).toDouble());
   }
 
   String formatPrice(double amount) {
@@ -99,118 +92,104 @@ class _InvoicePreviewScreenState
   }
 
   Future<Uint8List> _generateInvoicePdf(PdfPageFormat format) async {
-  final pdf = pw.Document();
+    final pdf = pw.Document();
 
-  pdf.addPage(
-    pw.MultiPage(
-      pageFormat: format,
-      margin: const pw.EdgeInsets.all(32),
-      build: (context) => [
-        pw.Center(
-          child: pw.Text(
-            widget.shopName,
-            style: pw.TextStyle(
-              fontSize: 24,
-              fontWeight: pw.FontWeight.bold,
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: format,
+        margin: const pw.EdgeInsets.all(32),
+        build: (context) => [
+          pw.Center(
+            child: pw.Text(
+              widget.shopName,
+              style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
             ),
           ),
-        ),
-        pw.SizedBox(height: 6),
-        pw.Center(child: pw.Text(widget.shopAddress)),
-        pw.Center(child: pw.Text(widget.shopPhone)),
-        pw.SizedBox(height: 25),
+          pw.SizedBox(height: 6),
+          pw.Center(child: pw.Text(widget.shopAddress)),
+          pw.Center(child: pw.Text(widget.shopPhone)),
+          pw.SizedBox(height: 25),
 
-        pw.Text(
-          'INVOICE',
-          style: pw.TextStyle(
-            fontSize: 20,
-            fontWeight: pw.FontWeight.bold,
+          pw.Text(
+            'INVOICE',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
           ),
-        ),
-        pw.SizedBox(height: 10),
+          pw.SizedBox(height: 10),
 
-        pw.Text('Invoice Reference: ${widget.sale.saleId}'),
-        pw.Text('Invoice Date: $invoiceDate'),
-        pw.Text('Customer: ${widget.customerName ?? 'Walk-in Customer'}'),
+          pw.Text('Invoice Reference: ${widget.sale.saleId}'),
+          pw.Text('Invoice Date: $invoiceDate'),
+          pw.Text('Customer: ${widget.customerName ?? 'Walk-in Customer'}'),
 
-        pw.SizedBox(height: 20),
+          pw.SizedBox(height: 20),
 
-        pw.TableHelper.fromTextArray(
-          headers: ['Product', 'Quantity', 'Unit Price', 'Total'],
-          data: widget.sale.items.map((item) {
-            return [
-              item.productName,
-              item.quantity.toString(),
-              'INR ${item.unitPrice.toStringAsFixed(2)}',
-              'INR ${item.totalPrice.toStringAsFixed(2)}',
-            ];
-          }).toList(),
-          headerStyle: pw.TextStyle(
-            fontWeight: pw.FontWeight.bold,
+          pw.TableHelper.fromTextArray(
+            headers: ['Product', 'Quantity', 'Unit Price', 'Total'],
+            data: widget.sale.items.map((item) {
+              return [
+                item.productName,
+                item.quantity.toString(),
+                'INR ${item.unitPrice.toStringAsFixed(2)}',
+                'INR ${item.totalPrice.toStringAsFixed(2)}',
+              ];
+            }).toList(),
+            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
+            cellAlignment: pw.Alignment.centerLeft,
+            cellPadding: const pw.EdgeInsets.all(8),
           ),
-          headerDecoration: const pw.BoxDecoration(
-            color: PdfColors.grey300,
-          ),
-          cellAlignment: pw.Alignment.centerLeft,
-          cellPadding: const pw.EdgeInsets.all(8),
-        ),
 
-        pw.SizedBox(height: 20),
+          pw.SizedBox(height: 20),
 
-        pw.Align(
-          alignment: pw.Alignment.centerRight,
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.end,
-            children: [
-              pw.Text('Subtotal: INR ${subtotal.toStringAsFixed(2)}'),
-              pw.SizedBox(height: 5),
-              pw.Text('Discount: INR ${discount.toStringAsFixed(2)}'),
-              pw.SizedBox(height: 5),
-              pw.Text(
-                'Taxable Amount: INR ${taxableAmount.toStringAsFixed(2)}',
-              ),
-              pw.SizedBox(height: 5),
-              pw.Text('Tax Rate: ${taxRate.toStringAsFixed(2)}%'),
-              pw.SizedBox(height: 5),
-              pw.Text('Tax Amount: INR ${taxAmount.toStringAsFixed(2)}'),
-              pw.Divider(),
-              pw.Text(
-                'Grand Total: INR ${grandTotal.toStringAsFixed(2)}',
-                style: pw.TextStyle(
-                  fontSize: 16,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              pw.SizedBox(height: 8),
-              pw.Text(
-                'Amount Received: INR ${amountReceived.toStringAsFixed(2)}',
-              ),
-              pw.Text(
-                'Balance Due: INR ${balanceDue.toStringAsFixed(2)}',
-              ),
-              if (changeDue > 0)
+          pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
+              children: [
+                pw.Text('Subtotal: INR ${subtotal.toStringAsFixed(2)}'),
+                pw.SizedBox(height: 5),
+                pw.Text('Discount: INR ${discount.toStringAsFixed(2)}'),
+                pw.SizedBox(height: 5),
                 pw.Text(
-                  'Change to Return: INR ${changeDue.toStringAsFixed(2)}',
+                  'Taxable Amount: INR ${taxableAmount.toStringAsFixed(2)}',
                 ),
-            ],
-          ),
-        ),
-
-        pw.SizedBox(height: 35),
-        pw.Center(
-          child: pw.Text(
-            'Thank you for shopping with us!',
-            style: pw.TextStyle(
-              fontWeight: pw.FontWeight.bold,
+                pw.SizedBox(height: 5),
+                pw.Text('Tax Rate: ${taxRate.toStringAsFixed(2)}%'),
+                pw.SizedBox(height: 5),
+                pw.Text('Tax Amount: INR ${taxAmount.toStringAsFixed(2)}'),
+                pw.Divider(),
+                pw.Text(
+                  'Grand Total: INR ${grandTotal.toStringAsFixed(2)}',
+                  style: pw.TextStyle(
+                    fontSize: 16,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+                pw.SizedBox(height: 8),
+                pw.Text(
+                  'Amount Received: INR ${amountReceived.toStringAsFixed(2)}',
+                ),
+                pw.Text('Balance Due: INR ${balanceDue.toStringAsFixed(2)}'),
+                if (changeDue > 0)
+                  pw.Text(
+                    'Change to Return: INR ${changeDue.toStringAsFixed(2)}',
+                  ),
+              ],
             ),
           ),
-        ),
-      ],
-    ),
-  );
 
-  return pdf.save();
-}
+          pw.SizedBox(height: 35),
+          pw.Center(
+            child: pw.Text(
+              'Thank you for shopping with us!',
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return pdf.save();
+  }
 
   @override
   void dispose() {
@@ -326,15 +305,12 @@ class _InvoicePreviewScreenState
 
                 invoiceCard(
                   children: [
-                    for (int i = 0;
-                        i < widget.sale.items.length;
-                        i++) ...[
+                    for (int i = 0; i < widget.sale.items.length; i++) ...[
                       Row(
                         children: [
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   widget.sale.items[i].productName,
@@ -355,12 +331,8 @@ class _InvoicePreviewScreenState
                             ),
                           ),
                           Text(
-                            formatPrice(
-                              widget.sale.items[i].totalPrice,
-                            ),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            formatPrice(widget.sale.items[i].totalPrice),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -396,10 +368,7 @@ class _InvoicePreviewScreenState
                       detailRow('Discount', '- ${formatPrice(discount)}'),
                       const Divider(color: invoiceGreen),
 
-                      detailRow(
-                        'Taxable Amount',
-                        formatPrice(taxableAmount),
-                      ),
+                      detailRow('Taxable Amount', formatPrice(taxableAmount)),
                       const SizedBox(height: 14),
 
                       const Text(
@@ -413,8 +382,7 @@ class _InvoicePreviewScreenState
 
                       TextField(
                         controller: _taxController,
-                        keyboardType:
-                            const TextInputType.numberWithOptions(
+                        keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: inputDecoration(
@@ -447,13 +415,10 @@ class _InvoicePreviewScreenState
 
                       TextField(
                         controller: _receivedController,
-                        keyboardType:
-                            const TextInputType.numberWithOptions(
+                        keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: inputDecoration(
-                          'Enter amount received',
-                        ),
+                        decoration: inputDecoration('Enter amount received'),
                         onChanged: (_) => setState(() {}),
                       ),
 
@@ -468,10 +433,7 @@ class _InvoicePreviewScreenState
 
                       if (changeDue > 0) ...[
                         const SizedBox(height: 10),
-                        detailRow(
-                          'Change to Return',
-                          formatPrice(changeDue),
-                        ),
+                        detailRow('Change to Return', formatPrice(changeDue)),
                       ],
                     ],
                   ),
@@ -489,19 +451,13 @@ class _InvoicePreviewScreenState
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: invoiceGreen,
-                      ),
+                      Icon(Icons.info_outline, color: invoiceGreen),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Invoice preview only. This invoice has not '
                           'been saved to the backend.',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: Colors.black54, fontSize: 12),
                         ),
                       ),
                     ],
@@ -510,63 +466,65 @@ class _InvoicePreviewScreenState
 
                 const SizedBox(height: 20),
 
-               Row(
-  children: [
-    Expanded(
-      child: ElevatedButton.icon(
-        onPressed: () async {
-          await Printing.layoutPdf(
-            onLayout: _generateInvoicePdf,
-          );
-        },
-        icon: const Icon(Icons.print),
-        label: const Text('Print'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: invoiceGreen,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-      ),
-    ),
-    const SizedBox(width: 10),
-    Expanded(
-      child: ElevatedButton.icon(
-        onPressed: () async {
-          final bytes = await _generateInvoicePdf(PdfPageFormat.a4);
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          await Printing.layoutPdf(
+                            onLayout: _generateInvoicePdf,
+                          );
+                        },
+                        icon: const Icon(Icons.print),
+                        label: const Text('Print'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: invoiceGreen,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          final bytes = await _generateInvoicePdf(
+                            PdfPageFormat.a4,
+                          );
 
-          await Printing.sharePdf(
-            bytes: bytes,
-            filename: 'invoice_${widget.sale.saleId}.pdf',
-          );
-        },
-        icon: const Icon(Icons.share),
-        label: const Text('Share PDF'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: invoiceGreen,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-      ),
-    ),
-  ],
-),
-const SizedBox(height: 12),
-SizedBox(
-  width: double.infinity,
-  height: 50,
-  child: ElevatedButton.icon(
-    onPressed: () => Navigator.pop(context),
-    icon: const Icon(Icons.arrow_back),
-    label: const Text('Back to Sales'),
-    style: ElevatedButton.styleFrom(
-      backgroundColor: invoiceGreen,
-      foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
-    ),
-  ),
-),
+                          await Printing.sharePdf(
+                            bytes: bytes,
+                            filename: 'invoice_${widget.sale.saleId}.pdf',
+                          );
+                        },
+                        icon: const Icon(Icons.share),
+                        label: const Text('Share PDF'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: invoiceGreen,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Back to Sales'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: invoiceGreen,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
 
                 const SizedBox(height: 20),
               ],
@@ -585,17 +543,11 @@ SizedBox(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        children: children,
-      ),
+      child: Column(children: children),
     );
   }
 
-  Widget detailRow(
-    String label,
-    String value, {
-    bool bold = false,
-  }) {
+  Widget detailRow(String label, String value, {bool bold = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -622,19 +574,13 @@ SizedBox(
     );
   }
 
-  InputDecoration inputDecoration(
-    String hint, {
-    String? suffix,
-  }) {
+  InputDecoration inputDecoration(String hint, {String? suffix}) {
     return InputDecoration(
       hintText: hint,
       suffixText: suffix,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 12,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide.none,

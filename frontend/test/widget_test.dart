@@ -29,14 +29,9 @@ Sale createSampleSale() {
 
 void main() {
   group('Invoice Preview Tests', () {
-    testWidgets('calculates subtotal and discount correctly',
-        (tester) async {
+    testWidgets('calculates subtotal and discount correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createSampleSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createSampleSale())),
       );
 
       expect(find.text('₹165.00'), findsOneWidget);
@@ -44,14 +39,9 @@ void main() {
       expect(find.text('₹155.00'), findsWidgets);
     });
 
-    testWidgets('calculates tax and balance due correctly',
-        (tester) async {
+    testWidgets('calculates tax and balance due correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createSampleSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createSampleSale())),
       );
 
       // Illustrative test rate, not an approved GST rate.
@@ -75,8 +65,7 @@ void main() {
       expect(find.text('₹2.75'), findsOneWidget);
     });
 
-    testWidgets('rounds invoice amounts to two decimal places',
-        (tester) async {
+    testWidgets('rounds invoice amounts to two decimal places', (tester) async {
       final sale = Sale(
         saleId: 'INV-002',
         saleDate: DateTime(2026, 12, 17),
@@ -91,31 +80,25 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(sale: sale),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: sale)),
       );
 
       expect(find.text('₹1.13'), findsWidgets);
     });
   });
-    group('Invoice Details Tests', () {
-    testWidgets('displays invoice reference and date correctly',
-        (tester) async {
+  group('Invoice Details Tests', () {
+    testWidgets('displays invoice reference and date correctly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createSampleSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createSampleSale())),
       );
 
       expect(find.text('INV-001'), findsOneWidget);
       expect(find.text('17/12/2026'), findsOneWidget);
     });
 
-    testWidgets('displays shop and customer details correctly',
-        (tester) async {
+    testWidgets('displays shop and customer details correctly', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: InvoicePreviewScreen(
@@ -134,14 +117,9 @@ void main() {
       expect(find.text('Test Customer'), findsOneWidget);
     });
 
-    testWidgets('displays all purchased products correctly',
-        (tester) async {
+    testWidgets('displays all purchased products correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createSampleSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createSampleSale())),
       );
 
       expect(find.text('Rice'), findsOneWidget);

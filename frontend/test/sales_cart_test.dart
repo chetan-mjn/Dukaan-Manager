@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,9 +7,7 @@ void main() {
   group('Sales Cart Edge Case Tests', () {
     testWidgets('empty cart prevents checkout', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: SalesScreen(token: 'test-token'),
-        ),
+        const MaterialApp(home: SalesScreen(token: 'test-token')),
       );
 
       await tester.pump();
@@ -22,17 +19,12 @@ void main() {
         matching: find.byType(ElevatedButton),
       );
 
-      expect(
-        tester.widget<ElevatedButton>(buttonFinder).onPressed,
-        isNull,
-      );
+      expect(tester.widget<ElevatedButton>(buttonFinder).onPressed, isNull);
     });
 
     testWidgets('API failure displays retry option', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: SalesScreen(token: 'test-token'),
-        ),
+        const MaterialApp(home: SalesScreen(token: 'test-token')),
       );
 
       await tester.pumpAndSettle();

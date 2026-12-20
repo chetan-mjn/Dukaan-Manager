@@ -1,5 +1,5 @@
-
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class AuthApiService {
@@ -17,10 +17,7 @@ class AuthApiService {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
+      body: jsonEncode({'email': email, 'password': password}),
     );
 
     if (response.statusCode == 200) {

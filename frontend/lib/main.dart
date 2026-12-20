@@ -1,5 +1,7 @@
 import 'features/authentication/login_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
+
 import 'features/sales/sales_screen.dart';
 import 'features/purchases/purchase_screen.dart';
 import 'features/reports/reports_screen.dart';
@@ -23,9 +25,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Dukaan Manager',
       theme: ThemeData(
-        colorScheme: .fromSeed(
-          seedColor: const Color(0xFF214D3D),
-        ),
+        colorScheme: .fromSeed(seedColor: const Color(0xFF214D3D)),
       ),
       home: _token == null
           ? LoginScreen(
@@ -125,28 +125,24 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
+
 class MainNavigationScreen extends StatefulWidget {
   final String token;
 
-  const MainNavigationScreen({
-    super.key,
-    required this.token,
-  });
+  const MainNavigationScreen({super.key, required this.token});
 
   @override
-  State<MainNavigationScreen> createState() =>
-      _MainNavigationScreenState();
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState
-    extends State<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
   late final List<Widget> _pages = [
-  SalesScreen(token: widget.token),
-  PurchaseScreen(token: widget.token),
-  const ReportsScreen(),
-];
+    SalesScreen(token: widget.token),
+    PurchaseScreen(token: widget.token),
+    const ReportsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -164,19 +160,19 @@ class _MainNavigationScreenState
         backgroundColor: const Color(0xFFF7F7EF),
         type: BottomNavigationBarType.fixed,
         items: const [
-  BottomNavigationBarItem(
-    icon: Icon(Icons.point_of_sale),
-    label: 'Sales',
-  ),
-  BottomNavigationBarItem(
-    icon: Icon(Icons.shopping_bag_outlined),
-    label: 'Purchases',
-  ),
-  BottomNavigationBarItem(
-    icon: Icon(Icons.bar_chart),
-    label: 'Reports',
-  ),
-],
+          BottomNavigationBarItem(
+            icon: Icon(Icons.point_of_sale),
+            label: 'Sales',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag_outlined),
+            label: 'Purchases',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bar_chart),
+            label: 'Reports',
+          ),
+        ],
       ),
     );
   }

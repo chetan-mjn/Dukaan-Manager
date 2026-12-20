@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,14 +29,9 @@ Sale createPaymentTestSale() {
 
 void main() {
   group('Payment Edge Case Tests', () {
-
     testWidgets('handles partial payment correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createPaymentTestSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createPaymentTestSale())),
       );
 
       final receivedField = find.byType(TextField).last;
@@ -50,16 +44,12 @@ void main() {
       // Received: ₹100.00
       // Balance due: ₹55.00
 
-      final balanceRow = find.ancestor(
-        of: find.text('Balance Due'),
-        matching: find.byType(Row),
-      ).first;
+      final balanceRow = find
+          .ancestor(of: find.text('Balance Due'), matching: find.byType(Row))
+          .first;
 
       expect(
-        find.descendant(
-          of: balanceRow,
-          matching: find.text('₹55.00'),
-        ),
+        find.descendant(of: balanceRow, matching: find.text('₹55.00')),
         findsOneWidget,
       );
 
@@ -68,11 +58,7 @@ void main() {
 
     testWidgets('handles exact payment correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createPaymentTestSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createPaymentTestSale())),
       );
 
       final receivedField = find.byType(TextField).last;
@@ -85,16 +71,12 @@ void main() {
       // Received: ₹155.00
       // Balance due: ₹0.00
 
-      final balanceRow = find.ancestor(
-        of: find.text('Balance Due'),
-        matching: find.byType(Row),
-      ).first;
+      final balanceRow = find
+          .ancestor(of: find.text('Balance Due'), matching: find.byType(Row))
+          .first;
 
       expect(
-        find.descendant(
-          of: balanceRow,
-          matching: find.text('₹0.00'),
-        ),
+        find.descendant(of: balanceRow, matching: find.text('₹0.00')),
         findsOneWidget,
       );
 
@@ -103,11 +85,7 @@ void main() {
 
     testWidgets('handles excess payment correctly', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: InvoicePreviewScreen(
-            sale: createPaymentTestSale(),
-          ),
-        ),
+        MaterialApp(home: InvoicePreviewScreen(sale: createPaymentTestSale())),
       );
 
       final receivedField = find.byType(TextField).last;
@@ -121,29 +99,24 @@ void main() {
       // Balance due: ₹0.00
       // Change to return: ₹45.00
 
-      final balanceRow = find.ancestor(
-        of: find.text('Balance Due'),
-        matching: find.byType(Row),
-      ).first;
+      final balanceRow = find
+          .ancestor(of: find.text('Balance Due'), matching: find.byType(Row))
+          .first;
 
       expect(
-        find.descendant(
-          of: balanceRow,
-          matching: find.text('₹0.00'),
-        ),
+        find.descendant(of: balanceRow, matching: find.text('₹0.00')),
         findsOneWidget,
       );
 
-      final changeRow = find.ancestor(
-        of: find.text('Change to Return'),
-        matching: find.byType(Row),
-      ).first;
+      final changeRow = find
+          .ancestor(
+            of: find.text('Change to Return'),
+            matching: find.byType(Row),
+          )
+          .first;
 
       expect(
-        find.descendant(
-          of: changeRow,
-          matching: find.text('₹45.00'),
-        ),
+        find.descendant(of: changeRow, matching: find.text('₹45.00')),
         findsOneWidget,
       );
     });

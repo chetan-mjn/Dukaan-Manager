@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 const Color reportsGreen = Color(0xFF214D3D);
@@ -28,10 +27,7 @@ class ReportsScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.black54,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: Colors.black54, fontSize: 13),
           ),
           const SizedBox(height: 6),
           Text(
@@ -131,8 +127,7 @@ class ReportsScreen extends StatelessWidget {
                 reportSection(
                   icon: Icons.trending_up,
                   title: 'Sales Summary',
-                  description:
-                      'Review total sales and completed transactions.',
+                  description: 'Review total sales and completed transactions.',
                 ),
 
                 const SizedBox(height: 14),
@@ -149,8 +144,7 @@ class ReportsScreen extends StatelessWidget {
                 reportSection(
                   icon: Icons.inventory_2_outlined,
                   title: 'Purchase Summary',
-                  description:
-                      'Review purchases and supplier transactions.',
+                  description: 'Review purchases and supplier transactions.',
                 ),
 
                 const SizedBox(height: 14),
@@ -167,8 +161,7 @@ class ReportsScreen extends StatelessWidget {
                 reportSection(
                   icon: Icons.warehouse_outlined,
                   title: 'Stock Overview',
-                  description:
-                      'Review available products and stock movement.',
+                  description: 'Review available products and stock movement.',
                 ),
 
                 const SizedBox(height: 24),
@@ -184,10 +177,7 @@ class ReportsScreen extends StatelessWidget {
                     'Report data will be available once sales, '
                     'purchases and inventory records are connected '
                     'to the backend.',
-                    style: TextStyle(
-                      color: reportsGreen,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: reportsGreen, fontSize: 13),
                   ),
                 ),
               ],
@@ -228,10 +218,7 @@ class ReportsScreen extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   description,
-                  style: const TextStyle(
-                    color: Colors.black54,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.black54, fontSize: 12),
                 ),
               ],
             ),

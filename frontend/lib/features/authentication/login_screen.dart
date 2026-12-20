@@ -1,14 +1,11 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../../services/auth_api_service.dart';
 
 class LoginScreen extends StatefulWidget {
   final void Function(String token) onLogin;
 
-  const LoginScreen({
-    super.key,
-    required this.onLogin,
-  });
+  const LoginScreen({super.key, required this.onLogin});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -128,9 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: _isLoading
-                      ? const CircularProgressIndicator(
-                          color: Colors.white,
-                        )
+                      ? const CircularProgressIndicator(color: Colors.white)
                       : const Text('Login'),
                 ),
               ],

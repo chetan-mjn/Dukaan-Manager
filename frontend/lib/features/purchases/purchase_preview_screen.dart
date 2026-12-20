@@ -1,5 +1,5 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/purchase.dart';
 
 const Color previewGreen = Color(0xFF214D3D);
@@ -95,8 +95,7 @@ class PurchasePreviewScreen extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     item.productName,
@@ -122,8 +121,7 @@ class PurchasePreviewScreen extends StatelessWidget {
                       ],
                       const SizedBox(height: 10),
                       Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
                             'TOTAL PURCHASE',

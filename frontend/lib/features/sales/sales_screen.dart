@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/sale_item.dart';
@@ -14,10 +13,7 @@ const Color softGold = Color(0xFFF2E6BD);
 class SalesScreen extends StatefulWidget {
   final String token;
 
-  const SalesScreen({
-    super.key,
-    required this.token,
-  });
+  const SalesScreen({super.key, required this.token});
 
   @override
   State<SalesScreen> createState() => _SalesScreenState();
@@ -26,11 +22,11 @@ class SalesScreen extends StatefulWidget {
 class _SalesScreenState extends State<SalesScreen> {
   final ProductApiService _productApiService = ProductApiService();
 
-  final TextEditingController _discountController =
-      TextEditingController(text: '0');
+  final TextEditingController _discountController = TextEditingController(
+    text: '0',
+  );
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   final List<Map<String, dynamic>> _products = [];
 
@@ -56,25 +52,21 @@ class _SalesScreenState extends State<SalesScreen> {
       setState(() {
         _products.clear();
 
-        
-for (final product in products) {
-  final price = double.tryParse(
-    product['selling_price'].toString(),
-  );
+        for (final product in products) {
+          final price = double.tryParse(product['selling_price'].toString());
 
-  if (price == null) {
-    throw FormatException(
-      'Invalid selling price for ${product['name']}',
-    );
-  }
+          if (price == null) {
+            throw FormatException(
+              'Invalid selling price for ${product['name']}',
+            );
+          }
 
-  _products.add({
-    'id': product['id'].toString(),
-    'name': product['name'].toString(),
-    'price': price,
-  });
-}
-
+          _products.add({
+            'id': product['id'].toString(),
+            'name': product['name'].toString(),
+            'price': price,
+          });
+        }
 
         _isLoading = false;
         _productError = null;
@@ -105,10 +97,7 @@ for (final product in products) {
   }
 
   double get subtotal {
-    return _cart.fold(
-      0,
-      (sum, item) => sum + item.totalPrice,
-    );
+    return _cart.fold(0, (sum, item) => sum + item.totalPrice);
   }
 
   String? get discountError {
@@ -151,9 +140,7 @@ for (final product in products) {
 
   void addProduct(Map<String, dynamic> product) {
     setState(() {
-      final index = _cart.indexWhere(
-        (item) => item.productId == product['id'],
-      );
+      final index = _cart.indexWhere((item) => item.productId == product['id']);
 
       if (index != -1) {
         final oldItem = _cart[index];
@@ -251,10 +238,7 @@ for (final product in products) {
                   controller: _searchController,
                   decoration: InputDecoration(
                     hintText: 'Search products by name or ID...',
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: forestGreen,
-                    ),
+                    prefixIcon: const Icon(Icons.search, color: forestGreen),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -285,9 +269,7 @@ for (final product in products) {
                   const SizedBox(
                     height: 125,
                     child: Center(
-                      child: CircularProgressIndicator(
-                        color: forestGreen,
-                      ),
+                      child: CircularProgressIndicator(color: forestGreen),
                     ),
                   )
                 else if (_productError != null)
@@ -301,10 +283,7 @@ for (final product in products) {
                     ),
                     child: Column(
                       children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
-                        ),
+                        const Icon(Icons.error_outline, color: Colors.red),
                         const SizedBox(height: 8),
                         const Text('Unable to load products.'),
                         const SizedBox(height: 8),
@@ -333,11 +312,7 @@ for (final product in products) {
                     child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.search_off,
-                          size: 32,
-                          color: forestGreen,
-                        ),
+                        Icon(Icons.search_off, size: 32, color: forestGreen),
                         SizedBox(height: 8),
                         Text(
                           'No products found',
@@ -348,10 +323,7 @@ for (final product in products) {
                         ),
                         Text(
                           'Try another product name or ID.',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: Colors.black54, fontSize: 12),
                         ),
                       ],
                     ),
@@ -362,8 +334,7 @@ for (final product in products) {
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _filteredProducts.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(width: 12),
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
                       itemBuilder: (context, index) {
                         final product = _filteredProducts[index];
 
@@ -376,8 +347,7 @@ for (final product in products) {
                             border: Border.all(color: sageGreen),
                           ),
                           child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 product['name'],
@@ -420,9 +390,7 @@ for (final product in products) {
                   child: _cart.isEmpty
                       ? const Padding(
                           padding: EdgeInsets.all(20),
-                          child: Center(
-                            child: Text('No products added yet.'),
-                          ),
+                          child: Center(child: Text('No products added yet.')),
                         )
                       : Column(
                           children: [
@@ -452,8 +420,7 @@ for (final product in products) {
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () =>
-                                        changeQuantity(i, -1),
+                                    onPressed: () => changeQuantity(i, -1),
                                     icon: const Icon(
                                       Icons.remove_circle_outline,
                                     ),
@@ -466,11 +433,8 @@ for (final product in products) {
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () =>
-                                        changeQuantity(i, 1),
-                                    icon: const Icon(
-                                      Icons.add_circle_outline,
-                                    ),
+                                    onPressed: () => changeQuantity(i, 1),
+                                    icon: const Icon(Icons.add_circle_outline),
                                     color: forestGreen,
                                   ),
                                   Text(
@@ -481,8 +445,7 @@ for (final product in products) {
                                   ),
                                 ],
                               ),
-                              if (i != _cart.length - 1)
-                                const Divider(),
+                              if (i != _cart.length - 1) const Divider(),
                             ],
                           ],
                         ),
@@ -516,8 +479,7 @@ for (final product in products) {
                       const SizedBox(height: 6),
                       TextField(
                         controller: _discountController,
-                        keyboardType:
-                            const TextInputType.numberWithOptions(
+                        keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: InputDecoration(
@@ -525,8 +487,7 @@ for (final product in products) {
                           errorText: discountError,
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding:
-                              const EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
                           ),
@@ -569,9 +530,7 @@ for (final product in products) {
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    InvoicePreviewScreen(
-                                  sale: sale,
-                                ),
+                                    InvoicePreviewScreen(sale: sale),
                               ),
                             );
                           },
@@ -602,11 +561,7 @@ for (final product in products) {
     );
   }
 
-  Widget summaryRow(
-    String label,
-    String value, {
-    bool bold = false,
-  }) {
+  Widget summaryRow(String label, String value, {bool bold = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
