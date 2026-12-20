@@ -1,3 +1,7 @@
+import '../../services/product_api_service.dart';
+
+import 'purchase_preview_screen.dart';
+import '../../models/purchase.dart';
 
 import 'package:material_ui/material_ui.dart';
 import '../../models/purchase_item.dart';
@@ -7,13 +11,79 @@ const Color purchaseCream = Color(0xFFF7F7EF);
 const Color purchaseSage = Color(0xFFDCE9D9);
 
 class PurchaseScreen extends StatefulWidget {
-  const PurchaseScreen({super.key});
+  final String token;
+
+  const PurchaseScreen({
+    super.key,
+    required this.token,
+  });
 
   @override
   State<PurchaseScreen> createState() => _PurchaseScreenState();
 }
 
 class _PurchaseScreenState extends State<PurchaseScreen> {
+  final ProductApiService _productApiService = ProductApiService();
+
+final List<Map<String, dynamic>> _products = [];
+
+bool _isLoading = true;
+String? _productError;
+
+@override
+void initState() {
+  super.initState();
+  _loadProducts();
+}
+
+Future<void> _loadProducts() async {
+  setState(() {
+    _isLoading = true;
+    _productError = null;
+  });
+
+  try {
+    final products = await _productApiService.fetchProducts(
+      token: widget.token,
+    );
+
+    final loadedProducts = <Map<String, dynamic>>[];
+
+    for (final product in products) {
+      final price = double.tryParse(
+        product['purchase_price'].toString(),
+      );
+
+      if (price == null) {
+        throw FormatException(
+          'Invalid purchase price for ${product['name']}',
+        );
+      }
+
+      loadedProducts.add({
+        'id': product['id'].toString(),
+        'name': product['name'].toString(),
+        'price': price,
+      });
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _products
+        ..clear()
+        ..addAll(loadedProducts);
+      _isLoading = false;
+    });
+  } catch (error) {
+    if (!mounted) return;
+
+    setState(() {
+      _productError = error.toString();
+      _isLoading = false;
+    });
+  }
+}
   DateTime _purchaseDate = DateTime.now();
 
   String? _selectedSupplierId;
@@ -24,12 +94,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     {'id': 'S003', 'name': 'City Distributors'},
   ];
 
-  final List<Map<String, dynamic>> _products = [
-    {'id': 'P001', 'name': 'Rice', 'price': 48.0},
-    {'id': 'P002', 'name': 'Sugar', 'price': 38.0},
-    {'id': 'P003', 'name': 'Wheat Flour', 'price': 32.0},
-    {'id': 'P004', 'name': 'Cooking Oil', 'price': 130.0},
-  ];
+  
 
   final List<PurchaseItem> _purchaseItems = [];
 
@@ -112,18 +177,45 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   }
 
   void savePurchase() {
-    if (_selectedSupplierId == null || _purchaseItems.isEmpty) {
-      return;
-    }
-
+  if (_selectedSupplierId == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
-          'Demo only: purchase is not saved to the backend yet.',
-        ),
+        content: Text('Please select a supplier.'),
       ),
     );
+    return;
   }
+
+  if (_purchaseItems.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please add at least one product.'),
+      ),
+    );
+    return;
+  }
+
+  final selectedSupplier = _suppliers.firstWhere(
+    (supplier) => supplier['id'] == _selectedSupplierId,
+  );
+
+  final purchase = Purchase(
+    purchaseId: 'PUR-${DateTime.now().millisecondsSinceEpoch}',
+    supplierId: _selectedSupplierId!,
+    items: List<PurchaseItem>.from(_purchaseItems),
+    purchaseDate: _purchaseDate,
+  );
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => PurchasePreviewScreen(
+        purchase: purchase,
+        supplierName: selectedSupplier['name']!,
+      ),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -267,56 +359,80 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                SizedBox(
-                  height: 125,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _products.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: 12),
-                    itemBuilder: (context, index) {
-                      final product = _products[index];
+                if (_isLoading)
+  const Center(
+    child: CircularProgressIndicator(
+      color: purchaseGreen,
+    ),
+  )
+else if (_productError != null)
+  Column(
+    children: [
+      const Text(
+        'Unable to load products.',
+        style: TextStyle(color: Colors.red),
+      ),
+      const SizedBox(height: 8),
+      TextButton(
+        onPressed: _loadProducts,
+        child: const Text('Retry'),
+      ),
+    ],
+  )
+else if (_products.isEmpty)
+  const Center(
+    child: Text('No products available.'),
+  )
+else
+  SizedBox(
+    height: 125,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: _products.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 12),
+      itemBuilder: (context, index) {
+        final product = _products[index];
 
-                      return Container(
-                        width: 155,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: purchaseSage),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              product['name'],
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: purchaseGreen,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(formatPrice(product['price'])),
-                            const Spacer(),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 32,
-                              child: ElevatedButton(
-                                onPressed: () => addProduct(product),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: purchaseGreen,
-                                  foregroundColor: Colors.white,
-                                  padding: EdgeInsets.zero,
-                                ),
-                                child: const Text('Add +'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+        return Container(
+          width: 155,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: purchaseSage),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                product['name'],
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: purchaseGreen,
                 ),
+              ),
+              const Spacer(),
+              Text(formatPrice(product['price'])),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                height: 32,
+                child: ElevatedButton(
+                  onPressed: () => addProduct(product),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: purchaseGreen,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: const Text('Add +'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  ),
 
                 const SizedBox(height: 24),
 

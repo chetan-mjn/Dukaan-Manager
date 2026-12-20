@@ -1,38 +1,41 @@
+import 'features/authentication/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'features/sales/sales_screen.dart';
 import 'features/purchases/purchase_screen.dart';
+import 'features/reports/reports_screen.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  String? _token;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Dukaan Manager',
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: .fromSeed(
+          seedColor: const Color(0xFF214D3D),
+        ),
       ),
-      home: const MainNavigationScreen(),
+      home: _token == null
+          ? LoginScreen(
+              onLogin: (token) {
+                setState(() {
+                  _token = token;
+                });
+              },
+            )
+          : MainNavigationScreen(token: _token!),
     );
   }
 }
@@ -123,7 +126,12 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  final String token;
+
+  const MainNavigationScreen({
+    super.key,
+    required this.token,
+  });
 
   @override
   State<MainNavigationScreen> createState() =>
@@ -134,10 +142,11 @@ class _MainNavigationScreenState
     extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = const [
-    SalesScreen(),
-    PurchaseScreen(),
-  ];
+  late final List<Widget> _pages = [
+  SalesScreen(token: widget.token),
+  PurchaseScreen(token: widget.token),
+  const ReportsScreen(),
+];
 
   @override
   Widget build(BuildContext context) {
@@ -155,15 +164,19 @@ class _MainNavigationScreenState
         backgroundColor: const Color(0xFFF7F7EF),
         type: BottomNavigationBarType.fixed,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.point_of_sale),
-            label: 'Sales',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_outlined),
-            label: 'Purchases',
-          ),
-        ],
+  BottomNavigationBarItem(
+    icon: Icon(Icons.point_of_sale),
+    label: 'Sales',
+  ),
+  BottomNavigationBarItem(
+    icon: Icon(Icons.shopping_bag_outlined),
+    label: 'Purchases',
+  ),
+  BottomNavigationBarItem(
+    icon: Icon(Icons.bar_chart),
+    label: 'Reports',
+  ),
+],
       ),
     );
   }
