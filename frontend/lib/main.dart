@@ -141,7 +141,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late final List<Widget> _pages = [
     SalesScreen(token: widget.token),
     PurchaseScreen(token: widget.token),
-    const ReportsScreen(),
+    ReportsScreen(token: widget.token),
   ];
 
   @override
