@@ -1,4 +1,5 @@
 import 'features/authentication/login_screen.dart';
+import 'services/sales_repository.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -138,11 +139,19 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
+  late final SalesRepository _salesRepository = SalesRepository();
+
   late final List<Widget> _pages = [
-    SalesScreen(token: widget.token),
+    SalesScreen(token: widget.token, salesRepository: _salesRepository),
     PurchaseScreen(token: widget.token),
-    ReportsScreen(token: widget.token),
+    ReportsScreen(token: widget.token, salesRepository: _salesRepository),
   ];
+
+  @override
+  void dispose() {
+    _salesRepository.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

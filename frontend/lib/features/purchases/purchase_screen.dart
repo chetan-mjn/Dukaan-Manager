@@ -105,7 +105,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
   }
 
   String formatPrice(double amount) {
-    return '₹${amount.toStringAsFixed(2)}';
+    return '\u20B9${amount.toStringAsFixed(2)}';
   }
 
   String get formattedDate {
@@ -534,7 +534,12 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
                         children: [
                           const Text('Total Items'),
                           Text(
-                            '${_purchaseItems.length}',
+                            _purchaseItems
+                                .fold<double>(
+                                  0,
+                                  (sum, item) => sum + item.quantity,
+                                )
+                                .toStringAsFixed(0),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],

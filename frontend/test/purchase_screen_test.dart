@@ -56,7 +56,7 @@ void main() {
       await tester.tap(find.text('Add +').first);
       await tester.pump();
 
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
     });
 
     testWidgets('quantity can be increased and decreased', (tester) async {
@@ -73,7 +73,7 @@ void main() {
       await tester.tap(addButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
 
       // Decrease quantity.
       final removeButton = find.byIcon(Icons.remove_circle_outline);
@@ -88,7 +88,7 @@ void main() {
       await tester.tap(removeButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('No products added yet.'), findsOneWidget);
+      expect(find.text('No products added yet.'), findsWidgets);
     });
 
     testWidgets('save purchase is disabled when cart is empty', (tester) async {

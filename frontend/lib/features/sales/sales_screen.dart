@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../services/sales_repository.dart';
+
 import '../../models/sale_item.dart';
 import '../../models/sale.dart';
 import '../../services/product_api_service.dart';
@@ -12,9 +14,13 @@ const Color softGold = Color(0xFFF2E6BD);
 
 class SalesScreen extends StatefulWidget {
   final String token;
+  final SalesRepository salesRepository;
 
-  const SalesScreen({super.key, required this.token});
-
+  const SalesScreen({
+    super.key,
+    required this.token,
+    required this.salesRepository,
+  });
   @override
   State<SalesScreen> createState() => _SalesScreenState();
 }
@@ -525,6 +531,13 @@ class _SalesScreenState extends State<SalesScreen> {
                               saleDate: DateTime.now(),
                               discount: discount,
                             );
+
+                            widget.salesRepository.addSale(sale);
+
+                            setState(() {
+                              _cart.clear();
+                              _discountController.text = '0';
+                            });
 
                             Navigator.push(
                               context,

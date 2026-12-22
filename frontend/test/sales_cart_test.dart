@@ -2,12 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:frontend/features/sales/sales_screen.dart';
+import 'package:frontend/services/sales_repository.dart';
 
 void main() {
   group('Sales Cart Edge Case Tests', () {
     testWidgets('empty cart prevents checkout', (tester) async {
+      final salesRepository = SalesRepository();
+
       await tester.pumpWidget(
-        const MaterialApp(home: SalesScreen(token: 'test-token')),
+        MaterialApp(
+          home: SalesScreen(
+            token: 'test-token',
+            salesRepository: salesRepository,
+          ),
+        ),
       );
 
       await tester.pump();
@@ -23,8 +31,15 @@ void main() {
     });
 
     testWidgets('API failure displays retry option', (tester) async {
+      final salesRepository = SalesRepository();
+
       await tester.pumpWidget(
-        const MaterialApp(home: SalesScreen(token: 'test-token')),
+        MaterialApp(
+          home: SalesScreen(
+            token: 'test-token',
+            salesRepository: salesRepository,
+          ),
+        ),
       );
 
       await tester.pumpAndSettle();
