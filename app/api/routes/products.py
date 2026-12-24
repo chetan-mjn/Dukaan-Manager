@@ -14,6 +14,7 @@ from app.schemas.products import (
 )
 from app.services.products import (
     DuplicateBarcodeError,
+    DuplicateProductCodeError,
     ProductCategoryNotFoundError,
     ProductNotFoundError,
     create_product,
@@ -41,6 +42,13 @@ def _duplicate_barcode() -> HTTPException:
     )
 
 
+def _duplicate_product_code() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail="A product with this code already exists in this shop"
+    )
+
+
 @router.post(
     "",
     response_model=ProductResponse,
@@ -61,6 +69,8 @@ def create_product_endpoint(
         raise _not_found() from None
     except DuplicateBarcodeError:
         raise _duplicate_barcode() from None
+    except DuplicateProductCodeError:
+        raise _duplicate_product_code() from None
 
 
 @router.get("", response_model=ProductListResponse)
@@ -142,6 +152,8 @@ def update_product_endpoint(
         raise _not_found() from None
     except DuplicateBarcodeError:
         raise _duplicate_barcode() from None
+    except DuplicateProductCodeError:
+        raise _duplicate_product_code() from None
 
 
 @router.delete(

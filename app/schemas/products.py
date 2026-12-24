@@ -27,8 +27,31 @@ ProductPrice = Annotated[
 
 class ProductCreate(BaseModel):
     name: ProductName
+    product_code: str | None = Field(default=None, max_length=64)
+    brand: str | None = Field(default=None, max_length=100)
     category_id: int | None = Field(default=None, ge=1)
     barcode: str | None = Field(default=None, max_length=100)
+    mrp: ProductPrice | None = None
+    minimum_stock_level: Decimal = Field(
+        default=Decimal("0"),
+        ge=0,
+        max_digits=14,
+        decimal_places=3
+    )
+    opening_stock: Decimal = Field(
+        default=Decimal("0"),
+        ge=0,
+        max_digits=14,
+        decimal_places=3
+    )
+    gst_rate: Decimal = Field(
+        default=Decimal("0"),
+        ge=0,
+        le=100,
+        max_digits=5,
+        decimal_places=2
+    )
+    image_url: str | None = Field(default=None, max_length=2048)
     selling_price: ProductPrice
     purchase_price: ProductPrice | None = None
     unit: ProductUnit
@@ -45,8 +68,25 @@ class ProductCreate(BaseModel):
 
 class ProductUpdate(BaseModel):
     name: ProductName | None = None
+    product_code: str | None = Field(default=None, max_length=64)
+    brand: str | None = Field(default=None, max_length=100)
     category_id: int | None = Field(default=None, ge=1)
     barcode: str | None = Field(default=None, max_length=100)
+    mrp: ProductPrice | None = None
+    minimum_stock_level: Decimal | None = Field(
+        default=None,
+        ge=0,
+        max_digits=14,
+        decimal_places=3
+    )
+    gst_rate: Decimal | None = Field(
+        default=None,
+        ge=0,
+        le=100,
+        max_digits=5,
+        decimal_places=2
+    )
+    image_url: str | None = Field(default=None, max_length=2048)
     selling_price: ProductPrice | None = None
     purchase_price: ProductPrice | None = None
     unit: ProductUnit | None = None
@@ -78,7 +118,14 @@ class ProductResponse(BaseModel):
     shop_id: int
     category_id: int | None
     name: str
+    product_code: str
+    brand: str | None
     barcode: str | None
+    mrp: Decimal | None
+    minimum_stock_level: Decimal
+    opening_stock: Decimal
+    gst_rate: Decimal
+    image_url: str | None
     selling_price: Decimal
     purchase_price: Decimal | None
     unit: str

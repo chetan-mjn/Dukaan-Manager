@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — Dukaan Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214F3E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5EDE2',
+        'on-primary-container': '#214F3E',
+        'secondary': '#50625A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#ECECE3',
+        'on-secondary-container': '#26352E',
+        'background': '#F7F7F0',
+        'on-background': '#26352E',
+        'surface': '#FFFEFA',
+        'on-surface': '#26352E',
+        'surface-container-low': '#F3F3EB',
+        'surface-container': '#ECECE3',
+        'surface-container-high': '#E6E5DC',
+        'on-surface-variant': '#555E56',
+        'muted': '#737C74',
+        'outline': '#737C74',
+        'outline-variant': '#E6E5DC',
+        'error': '#9A3D32',
+        'on-error': '#FFFFFF',
+        'error-container': '#FADCD8',
+        'on-error-container': '#691E16',
+        'warning': '#7A4B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F7EBD2',
+        'on-warning-container': '#523200',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between px-lg py-xl max-w-[430px] mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <div class="w-[36px] h-[36px] rounded-md bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+        </div>
+        <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Dukaan Manager</span>
+      </div>
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-sm">Existing Flutter</span>
+      </span>
+    </header>
+
+    <main class="my-auto py-xl flex flex-col gap-xl">
+      <section class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Sign in to your shop</h1>
+        <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Enter the email or mobile number registered with your shop account.
+        </p>
+      </section>
+
+      <form class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-lg" onsubmit="event.preventDefault(); showLoginError();">
+        <div id="login-error-banner" class="hidden bg-error-container border border-error rounded-md p-md flex items-start gap-sm" role="alert">
+          <span class="material-symbols-outlined text-[20px] text-on-error-container shrink-0" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-error-container" data-design-text-token="label-md">Invalid email, mobile number, or password</span>
+            <span class="text-body-sm text-on-error-container" data-design-text-token="body-sm">Check your credentials or verify the backend connection below.</span>
+          </div>
+        </div>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email or mobile number</span>
+          <input type="text" value="9845012345" placeholder="e.g. 9845012345 or owner@lakshmistore.in" autocomplete="username" class="min-h-[48px] px-md py-sm rounded-md bg-surface border border-outline-variant text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+          <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Use one identifier: either email or 10-digit mobile</span>
+        </label>
+
+        <div class="flex flex-col gap-xs">
+          <label for="login-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</label>
+          <div class="relative flex items-center">
+            <input id="login-password" type="password" value="••••••••••" placeholder="Enter password" autocomplete="current-password" class="w-full min-h-[48px] pl-md pr-[48px] py-sm rounded-md bg-surface border border-outline-variant text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+            <button type="button" onclick="togglePassword()" aria-label="Show or hide password" class="absolute right-0 min-w-[48px] min-h-[48px] flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-md">
+              <span id="pwd-eye" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg">Sign in</span>
+        </button>
+
+        <div class="flex items-center justify-between gap-sm pt-sm border-t border-outline-variant">
+          <a href="#register" class="min-h-[48px] inline-flex items-center font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">Create shop account</a>
+          <button type="button" onclick="toggleErrorPreview()" class="min-h-[48px] inline-flex items-center font-label text-label-md text-on-surface-variant hover:text-on-surface" data-design-text-token="label-md">Preview error state</button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="flex flex-col gap-sm pt-md border-t border-outline-variant">
+      <a href="#backend-connection" class="bg-surface border border-outline-variant rounded-md px-lg py-md min-h-[48px] flex items-center justify-between gap-sm hover:bg-surface-container-low">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">dns</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Backend connection</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">http://127.0.0.1:8000 • Connected</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    function togglePassword() {
+      var input = document.getElementById('login-password');
+      var eye = document.getElementById('pwd-eye');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        eye.textContent = 'visibility';
+      }
+    }
+    function showLoginError() {
+      document.getElementById('login-error-banner').classList.remove('hidden');
+    }
+    function toggleErrorPreview() {
+      document.getElementById('login-error-banner').classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>

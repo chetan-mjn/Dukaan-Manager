@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Record Payment — Dukaan Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214F3E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5EDE2',
+        'on-primary-container': '#214F3E',
+        'secondary': '#50625A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#ECECE3',
+        'on-secondary-container': '#26352E',
+        'background': '#F7F7F0',
+        'on-background': '#26352E',
+        'surface': '#FFFEFA',
+        'on-surface': '#26352E',
+        'surface-container-low': '#F3F3EB',
+        'surface-container': '#ECECE3',
+        'surface-container-high': '#E6E5DC',
+        'on-surface-variant': '#555E56',
+        'muted': '#737C74',
+        'outline': '#737C74',
+        'outline-variant': '#E6E5DC',
+        'error': '#9A3D32',
+        'on-error': '#FFFFFF',
+        'error-container': '#FADCD8',
+        'on-error-container': '#691E16',
+        'warning': '#7A4B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F7EBD2',
+        'on-warning-container': '#523200',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-[430px] mx-auto pb-[96px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-sm min-h-[64px] flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-xs min-w-0">
+        <a href="#ledger" aria-label="Back to ledger" class="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-full text-on-surface hover:bg-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-title-lg text-on-surface truncate" data-design-text-token="title-lg">Record payment</h1>
+      </div>
+      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm shrink-0 whitespace-nowrap">
+        <span data-design-text-token="label-sm">API-backed • To wire</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-lg py-lg flex flex-col gap-lg">
+      <!-- Account Type Switch -->
+      <div class="grid grid-cols-2 bg-surface-container rounded-md p-xs border border-outline-variant">
+        <button type="button" class="min-h-[40px] rounded-sm bg-surface text-on-surface font-label text-label-md" data-design-text-token="label-md">Customer receipt</button>
+        <button type="button" class="min-h-[40px] rounded-sm text-on-surface-variant font-label text-label-md hover:text-on-surface" data-design-text-token="label-md">Supplier payment</button>
+      </div>
+
+      <!-- Account Outstanding Context -->
+      <section class="bg-surface border border-outline-variant rounded-md p-lg flex items-center justify-between gap-md">
+        <div class="min-w-0">
+          <span class="font-title text-title-md text-on-surface block truncate" data-design-text-token="title-md">Sharma Kirana Store</span>
+          <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Account outstanding</span>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface tabular-nums shrink-0" data-design-text-token="headline-md">₹14,820.00</span>
+      </section>
+
+      <!-- Payment Form -->
+      <section class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Amount received (₹)</span>
+          <input type="number" step="0.01" value="2000.00" class="min-h-[48px] px-md py-sm rounded-md bg-surface border border-outline-variant font-mono text-mono-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+          <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Must be positive and cannot exceed ₹14,820.00</span>
+        </label>
+
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Payment mode (required)</span>
+          <div class="flex flex-wrap gap-sm">
+            <button type="button" class="min-h-[44px] px-md rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-md" data-design-text-token="label-md">Cash</button>
+            <button type="button" class="min-h-[44px] px-md rounded-full bg-primary-container border border-primary text-on-primary-container font-label text-label-md" data-design-text-token="label-md">UPI</button>
+            <button type="button" class="min-h-[44px] px-md rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-md" data-design-text-token="label-md">Card</button>
+            <button type="button" class="min-h-[44px] px-md rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-md" data-design-text-token="label-md">Bank transfer</button>
+            <button type="button" class="min-h-[44px] px-md rounded-full bg-surface border border-outline-variant text-on-surface font-label text-label-md" data-design-text-token="label-md">Other</button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Target sale (optional)</span>
+          <select class="min-h-[48px] px-md py-sm rounded-md bg-surface border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value>Auto-allocate to oldest due sales first</option>
+            <option value="inv-0412">INV-2026-0412 (Due: ₹1,420.00 • Due 28 Dec)</option>
+            <option value="inv-0398">INV-2026-0398 (Due: ₹4,200.00 • Overdue)</option>
+          </select>
+          <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Due-date ordering applies only when a sale has an explicit due date.</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Payment date</span>
+            <input type="date" value="2026-12-21" class="min-h-[48px] px-sm py-sm rounded-md bg-surface border border-outline-variant text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Reference</span>
+            <input type="text" value="UPI-441902" placeholder="Optional ref" class="min-h-[48px] px-md py-sm rounded-md bg-surface border border-outline-variant font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Remarks (optional)</span>
+          <input type="text" placeholder="Optional note" class="min-h-[48px] px-md py-sm rounded-md bg-surface border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+      </section>
+
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-md flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">lock</span>
+        <p class="text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Payment records are immutable: they cannot be edited, deleted, or reversed. View the account ledger to inspect recorded entries.
+        </p>
+      </div>
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-surface border-t border-outline-variant px-lg py-md z-30">
+      <button type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[48px] px-xl rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+        <span data-design-text-token="label-lg">Record payment</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

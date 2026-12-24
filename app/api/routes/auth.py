@@ -16,6 +16,7 @@ from app.schemas.auth import (
 )
 from app.services.auth import (
     DuplicateEmailError,
+    DuplicateMobileError,
     authenticate_user,
     register_shop_owner
 )
@@ -33,14 +34,22 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         return register_shop_owner(
             db,
             name=payload.name,
-            email=str(payload.email),
+            email=str(payload.email) if payload.email else None,
+            mobile_number=payload.mobile_number,
             password=payload.password,
-            shop_name=payload.shop_name
+            shop_name=payload.shop_name,
+            shop_address=payload.shop_address,
+            business_category=payload.business_category
         )
     except DuplicateEmailError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email already exists"
+        ) from None
+    except DuplicateMobileError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this mobile number already exists"
         ) from None
 
 
@@ -48,7 +57,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     user = authenticate_user(
         db,
-        email=str(payload.email),
+        email=str(payload.email) if payload.email else None,
+        mobile_number=payload.mobile_number,
         password=payload.password
     )
     if user is None:

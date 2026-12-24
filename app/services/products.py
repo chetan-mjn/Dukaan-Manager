@@ -3,7 +3,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.transactions import commit_transaction
-from app.models import Category, Product
+from app.models import Category, Product, StockMovement
+from uuid import uuid4
 
 
 class ProductNotFoundError(Exception):
@@ -15,6 +16,10 @@ class ProductCategoryNotFoundError(Exception):
 
 
 class DuplicateBarcodeError(Exception):
+    pass
+
+
+class DuplicateProductCodeError(Exception):
     pass
 
 
@@ -72,6 +77,25 @@ def _raise_if_duplicate_barcode(
         raise DuplicateBarcodeError
 
 
+def _raise_if_duplicate_product_code(
+    db: Session,
+    *,
+    shop_id: int,
+    product_code: str | None,
+    product_id: int | None = None
+) -> None:
+    if product_code is None:
+        return
+    statement = select(Product.id).where(
+        Product.shop_id == shop_id,
+        Product.product_code == product_code
+    )
+    if product_id is not None:
+        statement = statement.where(Product.id != product_id)
+    if db.scalar(statement) is not None:
+        raise DuplicateProductCodeError
+
+
 def _handle_barcode_integrity_error(
     db: Session,
     *,
@@ -96,6 +120,9 @@ def create_product(
     shop_id: int,
     values: dict
 ) -> Product:
+    values = values.copy()
+    if not values.get("product_code"):
+        values["product_code"] = f"SKU-{uuid4().hex[:12].upper()}"
     _validate_category(
         db,
         shop_id=shop_id,
@@ -106,9 +133,25 @@ def create_product(
         shop_id=shop_id,
         barcode=values["barcode"]
     )
+    _raise_if_duplicate_product_code(
+        db,
+        shop_id=shop_id,
+        product_code=values["product_code"]
+    )
     product = Product(shop_id=shop_id, **values)
     db.add(product)
     try:
+        db.flush()
+        if product.opening_stock > 0:
+            db.add(StockMovement(
+                shop_id=shop_id,
+                product_id=product.id,
+                quantity_delta=product.opening_stock,
+                movement_type="opening",
+                reference_type="product",
+                reference_id=product.id,
+                reason="Opening stock at product registration"
+            ))
         commit_transaction(db)
     except IntegrityError as exc:
         try:
@@ -118,6 +161,14 @@ def create_product(
                 barcode=values["barcode"]
             )
         except DuplicateBarcodeError as duplicate:
+            raise duplicate from exc
+        try:
+            _raise_if_duplicate_product_code(
+                db,
+                shop_id=shop_id,
+                product_code=values["product_code"]
+            )
+        except DuplicateProductCodeError as duplicate:
             raise duplicate from exc
         raise
     return product
@@ -142,6 +193,8 @@ def list_products(
         filters.append(
             or_(
                 Product.name.ilike(pattern),
+                Product.product_code.ilike(pattern),
+                Product.brand.ilike(pattern),
                 Product.barcode.ilike(pattern)
             )
         )
@@ -209,10 +262,17 @@ def update_product(
             category_id=values["category_id"]
         )
     barcode = values.get("barcode", product.barcode)
+    product_code = values.get("product_code", product.product_code)
     _raise_if_duplicate_barcode(
         db,
         shop_id=shop_id,
         barcode=barcode,
+        product_id=product_id
+    )
+    _raise_if_duplicate_product_code(
+        db,
+        shop_id=shop_id,
+        product_code=product_code,
         product_id=product_id
     )
 
@@ -229,6 +289,15 @@ def update_product(
                 product_id=product_id
             )
         except DuplicateBarcodeError as duplicate:
+            raise duplicate from exc
+        try:
+            _raise_if_duplicate_product_code(
+                db,
+                shop_id=shop_id,
+                product_code=product_code,
+                product_id=product_id
+            )
+        except DuplicateProductCodeError as duplicate:
             raise duplicate from exc
         raise
     return product

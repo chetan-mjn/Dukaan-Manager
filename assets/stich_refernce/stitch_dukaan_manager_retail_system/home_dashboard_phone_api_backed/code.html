@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard — Dukaan Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214F3E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5EDE2',
+        'on-primary-container': '#214F3E',
+        'secondary': '#50625A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#ECECE3',
+        'on-secondary-container': '#26352E',
+        'background': '#F7F7F0',
+        'on-background': '#26352E',
+        'surface': '#FFFEFA',
+        'on-surface': '#26352E',
+        'surface-container-low': '#F3F3EB',
+        'surface-container': '#ECECE3',
+        'surface-container-high': '#E6E5DC',
+        'on-surface-variant': '#555E56',
+        'muted': '#737C74',
+        'outline': '#737C74',
+        'outline-variant': '#E6E5DC',
+        'error': '#9A3D32',
+        'on-error': '#FFFFFF',
+        'error-container': '#FADCD8',
+        'on-error-container': '#691E16',
+        'warning': '#7A4B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F7EBD2',
+        'on-warning-container': '#523200',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-[430px] mx-auto pb-[80px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-lg min-h-[64px] flex items-center justify-between gap-sm">
+      <div class="flex flex-col">
+        <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Lakshmi Provision Store</span>
+        <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Today • 21 Dec 2026</span>
+      </div>
+      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm shrink-0">
+        <span data-design-text-token="label-sm">API-backed • To wire</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-lg py-lg flex flex-col gap-lg">
+      <section aria-label="Quick actions" class="grid grid-cols-2 gap-md">
+        <a href="#new-sale" class="inline-flex items-center justify-center gap-sm min-h-[48px] px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">New sale</span>
+        </a>
+        <a href="#new-purchase" class="inline-flex items-center justify-center gap-sm min-h-[48px] px-md py-sm rounded-md bg-surface text-primary border border-outline-variant font-label text-label-lg hover:bg-primary-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_shopping_cart</span>
+          <span data-design-text-token="label-lg">New purchase</span>
+        </a>
+      </section>
+
+      <section aria-labelledby="today-heading" class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="today-heading" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Today&#39;s activity</h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">GET /dashboard</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-md">
+          <a href="#sales" class="bg-surface border border-outline-variant rounded-md p-md flex flex-col gap-xs hover:bg-surface-container-low">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Sales today</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">₹24,850.00</span>
+            <span class="text-body-sm text-primary" data-design-text-token="body-sm">18 bills • View</span>
+          </a>
+
+          <a href="#purchases" class="bg-surface border border-outline-variant rounded-md p-md flex flex-col gap-xs hover:bg-surface-container-low">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Purchases today</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">₹14,200.00</span>
+            <span class="text-body-sm text-primary" data-design-text-token="body-sm">4 bills • View</span>
+          </a>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-md flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Customer payments collected today</span>
+            <span class="font-title text-title-lg text-primary tabular-nums" data-design-text-token="title-lg">₹19,400.00</span>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">payments</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="balances-heading" class="flex flex-col gap-sm">
+        <h2 id="balances-heading" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Outstanding balances</h2>
+        <div class="bg-surface border border-outline-variant rounded-md divide-y divide-outline-variant">
+          <a href="#customers" class="px-lg py-md min-h-[56px] flex items-center justify-between gap-md hover:bg-surface-container-low">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Customer outstanding</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">14 accounts receivable</span>
+            </div>
+            <div class="flex items-center gap-xs">
+              <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹42,680.00</span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <a href="#suppliers" class="px-lg py-md min-h-[56px] flex items-center justify-between gap-md hover:bg-surface-container-low">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Supplier outstanding</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">5 accounts payable</span>
+            </div>
+            <div class="flex items-center gap-xs">
+              <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹18,950.00</span>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="stock-heading" class="flex flex-col gap-sm">
+        <h2 id="stock-heading" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Catalogue &amp; stock</h2>
+        <div class="grid grid-cols-2 gap-md">
+          <a href="#products" class="bg-surface border border-outline-variant rounded-md p-md flex items-center justify-between gap-sm hover:bg-surface-container-low">
+            <div class="flex flex-col">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Active products</span>
+              <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">142</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="#inventory-low" class="bg-surface border border-outline-variant rounded-md p-md flex items-center justify-between gap-sm hover:bg-surface-container-low">
+            <div class="flex flex-col">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Low-stock alerts</span>
+              <div class="flex items-center gap-xs">
+                <span class="font-headline text-headline-md text-warning tabular-nums" data-design-text-token="headline-md">6</span>
+                <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">warning</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-surface border-t border-outline-variant z-30">
+      <div class="grid grid-cols-4 h-[68px]">
+        <a href="#home" aria-current="page" class="flex flex-col items-center justify-center gap-xs min-h-[48px] text-on-primary-container">
+          <span class="px-md py-xs rounded-full bg-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="#sales" class="flex flex-col items-center justify-center gap-xs min-h-[48px] text-on-surface-variant hover:text-on-surface">
+          <span class="px-md py-xs rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Sales</span>
+        </a>
+        <a href="#inventory" class="flex flex-col items-center justify-center gap-xs min-h-[48px] text-on-surface-variant hover:text-on-surface">
+          <span class="px-md py-xs rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Inventory</span>
+        </a>
+        <a href="#more" class="flex flex-col items-center justify-center gap-xs min-h-[48px] text-on-surface-variant hover:text-on-surface">
+          <span class="px-md py-xs rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

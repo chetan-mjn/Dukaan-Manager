@@ -71,3 +71,26 @@ def test_registration_validates_email_and_password(auth_client):
 
     assert invalid_email.status_code == 422
     assert short_password.status_code == 422
+
+
+def test_mobile_only_registration_and_login(auth_client):
+    registration = auth_client.post(
+        "/api/v1/auth/register",
+        json={
+            "name": "Mobile Owner",
+            "mobile_number": "+911234567890",
+            "password": "secure-password-123",
+            "shop_name": "Mobile Shop"
+        }
+    )
+    assert registration.status_code == 201
+    assert registration.json()["email"] is None
+
+    login = auth_client.post(
+        "/api/v1/auth/login",
+        json={
+            "mobile_number": "+911234567890",
+            "password": "secure-password-123"
+        }
+    )
+    assert login.status_code == 200

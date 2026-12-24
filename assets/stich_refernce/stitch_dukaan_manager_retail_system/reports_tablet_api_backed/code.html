@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports (Tablet) — Dukaan Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#214F3E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E5EDE2',
+        'on-primary-container': '#214F3E',
+        'secondary': '#50625A',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#ECECE3',
+        'on-secondary-container': '#26352E',
+        'background': '#F7F7F0',
+        'on-background': '#26352E',
+        'surface': '#FFFEFA',
+        'on-surface': '#26352E',
+        'surface-container-low': '#F3F3EB',
+        'surface-container': '#ECECE3',
+        'surface-container-high': '#E6E5DC',
+        'on-surface-variant': '#555E56',
+        'muted': '#737C74',
+        'outline': '#737C74',
+        'outline-variant': '#E6E5DC',
+        'error': '#9A3D32',
+        'on-error': '#FFFFFF',
+        'error-container': '#FADCD8',
+        'on-error-container': '#691E16',
+        'warning': '#7A4B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F7EBD2',
+        'on-warning-container': '#523200',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside aria-label="Tablet navigation rail" class="w-[88px] shrink-0 bg-surface border-r border-outline-variant flex flex-col items-center py-lg gap-sm min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="w-[44px] h-[44px] rounded-md bg-primary text-on-primary flex items-center justify-center mb-md">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+      </div>
+
+      <a href="#home" class="w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="px-md py-xs rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+
+      <a href="#sales" class="w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="px-md py-xs rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Sales</span>
+      </a>
+
+      <a href="#purchases" class="w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="px-md py-xs rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_cart</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Purchases</span>
+      </a>
+
+      <a href="#inventory" class="w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="px-md py-xs rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Inventory</span>
+      </a>
+
+      <a href="#accounts" class="w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="px-md py-xs rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Accounts</span>
+      </a>
+
+      <a href="#reports" aria-current="page" class="w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-primary-container">
+        <span class="px-md py-xs rounded-full bg-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">summarize</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reports</span>
+      </a>
+
+      <a href="#more" class="mt-auto w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-xs text-on-surface-variant hover:text-on-surface">
+        <span class="px-md py-xs rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        </span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-outline-variant px-lg md:px-xl py-sm min-h-[64px] flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Reports</h1>
+          <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Excludes cancelled bills</span>
+        </div>
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm whitespace-nowrap">
+          <span data-design-text-token="label-sm">API-backed • To wire</span>
+        </span>
+      </header>
+
+      <main class="p-lg md:p-xl max-w-[960px] w-full flex flex-col gap-lg min-w-0">
+        <!-- Inclusive Date Range Selector -->
+        <section class="bg-surface border border-outline-variant rounded-md p-lg flex flex-wrap items-end gap-md">
+          <label class="flex flex-col gap-xs min-w-[160px]">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Start date (inclusive)</span>
+            <input type="date" value="2026-12-01" class="min-h-[48px] px-sm py-sm rounded-md bg-surface border border-outline-variant text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-xs min-w-[160px]">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">End date (inclusive)</span>
+            <input type="date" value="2026-12-21" class="min-h-[48px] px-sm py-sm rounded-md bg-surface border border-outline-variant text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+          <button type="button" class="min-h-[48px] px-lg rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+            <span data-design-text-token="label-lg">Apply range</span>
+          </button>
+          <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Maximum range: 366 days</span>
+        </section>
+
+        <!-- Report Tabs -->
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" class="min-h-[44px] px-lg rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Sales report</button>
+          <button type="button" class="min-h-[44px] px-lg rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Purchase report</button>
+          <button type="button" class="min-h-[44px] px-lg rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Outstanding report</button>
+        </div>
+
+        <!-- Totals Summary Row -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-md">
+          <div class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Total sales (21 days)</span>
+            <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">₹4,12,680.00</span>
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">312 active bills</span>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Total purchases (21 days)</span>
+            <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">₹2,64,900.00</span>
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">54 active bills</span>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-xs">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Net outstanding (all time)</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">Cust ₹42,680 • Supp ₹18,950</span>
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Receivable / Payable</span>
+          </div>
+        </section>
+
+        <!-- Collections by Mode + Sales by Product -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <div class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+            <div class="px-lg py-md bg-surface-container-low border-b border-outline-variant">
+              <h2 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Received payments by mode</h2>
+              <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Customer collections only (not gross sales)</p>
+            </div>
+            <div class="divide-y divide-outline-variant">
+              <div class="px-lg py-md flex items-center justify-between text-body-md">
+                <span data-design-text-token="body-md">Cash</span>
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">₹1,94,200.00</span>
+              </div>
+              <div class="px-lg py-md flex items-center justify-between text-body-md">
+                <span data-design-text-token="body-md">UPI</span>
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">₹1,48,500.00</span>
+              </div>
+              <div class="px-lg py-md flex items-center justify-between text-body-md">
+                <span data-design-text-token="body-md">Bank transfer</span>
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">₹38,000.00</span>
+              </div>
+              <div class="px-lg py-md flex items-center justify-between text-body-md">
+                <span data-design-text-token="body-md">Card</span>
+                <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">₹12,400.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+            <div class="px-lg py-md bg-surface-container-low border-b border-outline-variant">
+              <h2 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Sales by product</h2>
+              <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Quantity &amp; total for selected range</p>
+            </div>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Product</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant text-right" data-design-text-token="label-sm">Qty</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant text-right" data-design-text-token="label-sm">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant text-body-sm">
+                <tr>
+                  <td class="px-md py-md" data-design-text-token="body-sm">Basmati Rice Super</td>
+                  <td class="px-md py-md text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">482.500 kg</td>
+                  <td class="px-md py-md text-right tabular-nums" data-design-text-token="body-sm">₹48,129.38</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-md" data-design-text-token="body-sm">Sunflower Oil 1L</td>
+                  <td class="px-md py-md text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">210.000 btl</td>
+                  <td class="px-md py-md text-right tabular-nums" data-design-text-token="body-sm">₹33,075.00</td>
+                </tr>
+                <tr>
+                  <td class="px-md py-md" data-design-text-token="body-sm">Toor Dal Loose</td>
+                  <td class="px-md py-md text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">165.000 kg</td>
+                  <td class="px-md py-md text-right tabular-nums" data-design-text-token="body-sm">₹24,750.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
