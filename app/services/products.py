@@ -229,14 +229,17 @@ def get_product_by_barcode(
     db: Session,
     *,
     shop_id: int,
-    barcode: str
+    barcode: str,
+    include_inactive: bool = False
 ) -> Product:
+    filters = [
+        Product.shop_id == shop_id,
+        Product.barcode == barcode
+    ]
+    if not include_inactive:
+        filters.append(Product.is_active.is_(True))
     product = db.scalar(
-        select(Product).where(
-            Product.shop_id == shop_id,
-            Product.barcode == barcode,
-            Product.is_active.is_(True)
-        )
+        select(Product).where(*filters)
     )
     if product is None:
         raise ProductNotFoundError

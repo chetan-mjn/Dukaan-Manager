@@ -45,6 +45,7 @@ def test_product_crud_uses_decimal_prices_and_deactivates(
         headers=headers,
         json=product_payload(
             name="Rice",
+            barcode="rice-001",
             category_id=category["id"],
             shop_id=999
         )
@@ -79,6 +80,14 @@ def test_product_crud_uses_decimal_prices_and_deactivates(
         headers=headers
     )
     assert deleted.status_code == 204
+    hidden_barcode = auth_client.get(
+        "/api/v1/products/barcode/rice-001",
+        headers=headers
+    )
+    existing_barcode = auth_client.get(
+        "/api/v1/products/barcode/rice-001?include_inactive=true",
+        headers=headers
+    )
     active_products = auth_client.get(
         "/api/v1/products",
         headers=headers
@@ -87,6 +96,9 @@ def test_product_crud_uses_decimal_prices_and_deactivates(
         "/api/v1/products?is_active=false",
         headers=headers
     )
+    assert hidden_barcode.status_code == 404
+    assert existing_barcode.status_code == 200
+    assert existing_barcode.json()["is_active"] is False
     assert active_products.json()["total"] == 0
     assert inactive_products.json()["total"] == 1
     stored_product = test_db.get(Product, product["id"])
@@ -138,9 +150,14 @@ def test_product_search_pagination_and_barcode_lookup(
         "/api/v1/products/barcode/milk-001",
         headers=other_headers
     )
+    hidden_inactive_barcode = auth_client.get(
+        "/api/v1/products/barcode/milk-001?include_inactive=true",
+        headers=other_headers
+    )
     assert by_barcode.status_code == 200
     assert by_barcode.json()["name"] == "Whole Milk"
     assert hidden_barcode.status_code == 404
+    assert hidden_inactive_barcode.status_code == 404
 
 
 def test_barcode_is_unique_within_shop_and_optional(

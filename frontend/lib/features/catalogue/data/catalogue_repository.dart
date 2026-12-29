@@ -72,10 +72,14 @@ class CatalogueRepository {
     return ProductPage.fromJson(_object(response.data));
   }
 
-  Future<Product> getProductByBarcode(String barcode) async {
+  Future<Product> getProductByBarcode(
+    String barcode, {
+    bool includeInactive = false,
+  }) async {
     final response = await _request(
       () => _client.get(
         '/api/v1/products/barcode/${Uri.encodeComponent(barcode.trim())}',
+        queryParameters: {if (includeInactive) 'include_inactive': true},
       ),
     );
     return Product.fromJson(_object(response.data));

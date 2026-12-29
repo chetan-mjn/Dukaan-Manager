@@ -47,11 +47,19 @@ flutter test
 flutter build apk --debug --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Login, registration, current user/shop retrieval, categories, and products use
-the existing FastAPI contracts. Product price values are sent as decimal
-strings and `shop_id` is always assigned by the authenticated backend user.
-Inventory, sales, purchases, customers, reports, and settings remain
-unimplemented destinations; no mock business records are shown.
+Authentication, current user/shop retrieval, catalogue, inventory, sales,
+purchases, customers, suppliers, reports, and settings use the existing FastAPI
+contracts. Product price values are sent as decimal strings and `shop_id` is
+always assigned by the authenticated backend user.
+
+## Barcode scanning
+
+Product forms and sale entry can scan EAN-13, EAN-8, UPC-A, UPC-E, Code 128,
+and Code 39 barcodes using the device camera. Android asks for camera access
+when scanning starts; allow it in the system prompt or in the app's camera
+permissions in Settings. Product lookups use the configured backend and the
+signed-in shop. Manual barcode entry and lookup remain available when camera
+scanning is unsupported or permission is denied.
 
 ## Structure
 
