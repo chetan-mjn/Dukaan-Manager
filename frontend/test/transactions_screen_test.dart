@@ -140,6 +140,7 @@ void main() {
     expect(find.text('No sales yet.'), findsOneWidget);
     await tester.tap(find.text('New sale'));
     await tester.pumpAndSettle();
+    expect(find.text('Scan barcode'), findsOneWidget);
     await tester.tap(find.text('Add product line'));
     await tester.pumpAndSettle();
 

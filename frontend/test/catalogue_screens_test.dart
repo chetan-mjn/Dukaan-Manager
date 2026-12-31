@@ -101,5 +101,10 @@ void main() {
       tester.getSemantics(find.text('Products')),
       matchesSemantics(label: 'Products', isHeader: true),
     );
+    expect(find.byTooltip('Scan barcode'), findsOneWidget);
+
+    await tester.tap(find.text('Add product'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Scan barcode'), findsNWidgets(2));
   });
 }

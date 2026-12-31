@@ -104,13 +104,15 @@ def list_products_endpoint(
 def get_product_by_barcode_endpoint(
     barcode: Annotated[str, Path(min_length=1, max_length=100)],
     current_user: Annotated[User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
+    db: Annotated[Session, Depends(get_db)],
+    include_inactive: bool = False
 ):
     try:
         return get_product_by_barcode(
             db,
             shop_id=current_user.shop_id,
-            barcode=barcode
+            barcode=barcode,
+            include_inactive=include_inactive
         )
     except ProductNotFoundError:
         raise _not_found() from None

@@ -147,4 +147,36 @@ void main() {
     expect(request.path, '/api/v1/products/barcode/ABC123');
     expect(product.barcode, 'ABC123');
   });
+
+  test('barcode lookup can include inactive shop products', () async {
+    late RequestOptions request;
+    final repository = CatalogueRepository(
+      testDio(
+        TestHttpClientAdapter((options) {
+          request = options;
+          return {
+            'id': 9,
+            'shop_id': 3,
+            'category_id': null,
+            'name': 'Tea',
+            'barcode': 'ABC123',
+            'selling_price': '12.30',
+            'purchase_price': null,
+            'unit': 'packet',
+            'is_active': false,
+            'created_at': '2026-01-01T10:00:00Z',
+            'updated_at': '2026-01-01T10:00:00Z',
+          };
+        }),
+      ),
+    );
+
+    final product = await repository.getProductByBarcode(
+      'ABC123',
+      includeInactive: true,
+    );
+
+    expect(request.queryParameters, {'include_inactive': true});
+    expect(product.isActive, isFalse);
+  });
 }

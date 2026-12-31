@@ -5,6 +5,7 @@ import '../../../core/design/app_colors.dart';
 import '../../../core/design/app_spacing.dart';
 import '../../../core/auth/unauthorized_session_handler.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/barcode_scanner_dialog.dart';
 import '../data/catalogue_models.dart';
 import '../data/catalogue_repository.dart';
 
@@ -130,11 +131,17 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 
   Future<void> _editProduct([Product? product]) async {
-    final values = await showDialog<Map<String, Object?>>(
+    final result = await showDialog<ProductEditorResult>(
       context: context,
       builder: (context) =>
           ProductEditorDialog(categories: _categories, product: product),
     );
+    if (result == null) return;
+    if (result.existingProduct case final existingProduct?) {
+      await _editProduct(existingProduct);
+      return;
+    }
+    final values = result.values;
     if (values == null) return;
     try {
       final repository = ref.read(catalogueRepositoryProvider);
@@ -212,6 +219,16 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
     controller.dispose();
     if (barcode == null || barcode.isEmpty) return;
+    await _findBarcode(barcode);
+  }
+
+  Future<void> _scanToLookup() async {
+    final barcode = await showBarcodeScanner(context);
+    if (barcode == null || barcode.isEmpty || !mounted) return;
+    await _findBarcode(barcode);
+  }
+
+  Future<void> _findBarcode(String barcode) async {
     try {
       final product = await ref
           .read(catalogueRepositoryProvider)
@@ -225,7 +242,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         _showInactive = false;
       });
     } on Object catch (error) {
-      _showMessage(_errorText(error));
+      _showMessage(
+        error is ApiException && error.statusCode == 404
+            ? 'No active product matches barcode $barcode.'
+            : _errorText(error),
+      );
     }
   }
 
@@ -269,6 +290,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 IconButton(
                   tooltip: 'Find product by barcode',
                   onPressed: _lookupBarcode,
+                  icon: const Icon(Icons.keyboard_outlined),
+                ),
+                IconButton(
+                  tooltip: 'Scan barcode',
+                  onPressed: _scanToLookup,
                   icon: const Icon(Icons.qr_code_scanner_outlined),
                 ),
               ],
@@ -380,8 +406,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       subtitle: Text(
                         [
                           if (product.barcode != null) product.barcode!,
-                          if (product.productCode != null)
-                            product.productCode!,
+                          if (product.productCode != null) product.productCode!,
                           if (product.brand != null) product.brand!,
                           if (product.categoryId != null)
                             categoryNames[product.categoryId] ?? 'Category',
@@ -434,21 +459,33 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 }
 
-class ProductEditorDialog extends StatefulWidget {
+class ProductEditorDialog extends ConsumerStatefulWidget {
   const ProductEditorDialog({
     required this.categories,
     this.product,
+    this.initialBarcode,
     super.key,
   });
 
   final List<Category> categories;
   final Product? product;
+  final String? initialBarcode;
 
   @override
-  State<ProductEditorDialog> createState() => _ProductEditorDialogState();
+  ConsumerState<ProductEditorDialog> createState() =>
+      _ProductEditorDialogState();
 }
 
-class _ProductEditorDialogState extends State<ProductEditorDialog> {
+class ProductEditorResult {
+  const ProductEditorResult.values(this.values) : existingProduct = null;
+
+  const ProductEditorResult.existing(this.existingProduct) : values = null;
+
+  final Map<String, Object?>? values;
+  final Product? existingProduct;
+}
+
+class _ProductEditorDialogState extends ConsumerState<ProductEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _barcodeController;
@@ -469,7 +506,9 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
     super.initState();
     final product = widget.product;
     _nameController = TextEditingController(text: product?.name ?? '');
-    _barcodeController = TextEditingController(text: product?.barcode ?? '');
+    _barcodeController = TextEditingController(
+      text: product?.barcode ?? widget.initialBarcode ?? '',
+    );
     _productCodeController = TextEditingController(
       text: product?.productCode ?? '',
     );
@@ -481,12 +520,8 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
     _openingStockController = TextEditingController(
       text: product?.openingStock ?? '0',
     );
-    _gstRateController = TextEditingController(
-      text: product?.gstRate ?? '0',
-    );
-    _imageUrlController = TextEditingController(
-      text: product?.imageUrl ?? '',
-    );
+    _gstRateController = TextEditingController(text: product?.gstRate ?? '0');
+    _imageUrlController = TextEditingController(text: product?.imageUrl ?? '');
     _sellingPriceController = TextEditingController(
       text: product?.sellingPrice ?? '',
     );
@@ -516,39 +551,97 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    Navigator.pop(context, <String, Object?>{
-      'name': _nameController.text.trim(),
-      'product_code': _productCodeController.text.trim().isEmpty
-          ? null
-          : _productCodeController.text.trim(),
-      'brand': _brandController.text.trim().isEmpty
-          ? null
-          : _brandController.text.trim(),
-      'category_id': _categoryId,
-      'barcode': _barcodeController.text.trim().isEmpty
-          ? null
-          : _barcodeController.text.trim(),
-      'selling_price': _sellingPriceController.text.trim(),
-      'purchase_price': _purchasePriceController.text.trim().isEmpty
-          ? null
-          : _purchasePriceController.text.trim(),
-      'mrp': _mrpController.text.trim().isEmpty
-          ? null
-          : _mrpController.text.trim(),
-      'minimum_stock_level': _minimumStockController.text.trim().isEmpty
-          ? '0'
-          : _minimumStockController.text.trim(),
-      'opening_stock': _openingStockController.text.trim().isEmpty
-          ? '0'
-          : _openingStockController.text.trim(),
-      'gst_rate': _gstRateController.text.trim().isEmpty
-          ? '0'
-          : _gstRateController.text.trim(),
-      'image_url': _imageUrlController.text.trim().isEmpty
-          ? null
-          : _imageUrlController.text.trim(),
-      'unit': _unitController.text.trim(),
-    });
+    Navigator.pop(
+      context,
+      ProductEditorResult.values(<String, Object?>{
+        'name': _nameController.text.trim(),
+        'product_code': _productCodeController.text.trim().isEmpty
+            ? null
+            : _productCodeController.text.trim(),
+        'brand': _brandController.text.trim().isEmpty
+            ? null
+            : _brandController.text.trim(),
+        'category_id': _categoryId,
+        'barcode': _barcodeController.text.trim().isEmpty
+            ? null
+            : _barcodeController.text.trim(),
+        'selling_price': _sellingPriceController.text.trim(),
+        'purchase_price': _purchasePriceController.text.trim().isEmpty
+            ? null
+            : _purchasePriceController.text.trim(),
+        'mrp': _mrpController.text.trim().isEmpty
+            ? null
+            : _mrpController.text.trim(),
+        'minimum_stock_level': _minimumStockController.text.trim().isEmpty
+            ? '0'
+            : _minimumStockController.text.trim(),
+        'opening_stock': _openingStockController.text.trim().isEmpty
+            ? '0'
+            : _openingStockController.text.trim(),
+        'gst_rate': _gstRateController.text.trim().isEmpty
+            ? '0'
+            : _gstRateController.text.trim(),
+        'image_url': _imageUrlController.text.trim().isEmpty
+            ? null
+            : _imageUrlController.text.trim(),
+        'unit': _unitController.text.trim(),
+      }),
+    );
+  }
+
+  Future<void> _scanBarcode() async {
+    final barcode = await showBarcodeScanner(context);
+    if (barcode == null || barcode.isEmpty || !mounted) return;
+
+    try {
+      final existing = await ref
+          .read(catalogueRepositoryProvider)
+          .getProductByBarcode(barcode, includeInactive: true);
+      if (!mounted) return;
+      if (existing.id != widget.product?.id) {
+        final shouldEdit = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Barcode already registered'),
+            content: Text('$barcode belongs to ${existing.name} in this shop.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Keep editing'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Edit existing product'),
+              ),
+            ],
+          ),
+        );
+        if (shouldEdit == true && mounted) {
+          Navigator.pop(context, ProductEditorResult.existing(existing));
+        }
+        return;
+      }
+      setState(() => _barcodeController.text = barcode);
+    } on Object catch (error) {
+      if (!mounted) return;
+      if (error is ApiException && error.statusCode == 404) {
+        setState(() => _barcodeController.text = barcode);
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Could not check barcode'),
+          content: Text(_errorText(error)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   @override
@@ -581,11 +674,7 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: _field(
-                        _brandController,
-                        'Brand',
-                        maxLength: 100,
-                      ),
+                      child: _field(_brandController, 'Brand', maxLength: 100),
                     ),
                   ],
                 ),
@@ -613,6 +702,11 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
                   _barcodeController,
                   'Barcode (optional)',
                   maxLength: 100,
+                  suffix: IconButton(
+                    tooltip: 'Scan barcode',
+                    onPressed: _scanBarcode,
+                    icon: const Icon(Icons.qr_code_scanner_outlined),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _field(
@@ -631,11 +725,7 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
                 Row(
                   children: [
                     Expanded(
-                      child: _field(
-                        _mrpController,
-                        'MRP',
-                        decimal: true,
-                      ),
+                      child: _field(_mrpController, 'MRP', decimal: true),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -701,6 +791,7 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
     int? maxLength,
     bool requiredField = false,
     bool decimal = false,
+    Widget? suffix,
   }) {
     return TextFormField(
       controller: controller,
@@ -708,7 +799,7 @@ class _ProductEditorDialogState extends State<ProductEditorDialog> {
       keyboardType: decimal
           ? const TextInputType.numberWithOptions(decimal: true)
           : TextInputType.text,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(labelText: label, suffixIcon: suffix),
       validator: (value) {
         final text = value?.trim() ?? '';
         if (requiredField && text.isEmpty) return 'This field is required';

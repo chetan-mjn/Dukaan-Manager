@@ -9,9 +9,12 @@ import '../../../core/auth/unauthorized_session_handler.dart';
 import '../../../core/design/app_colors.dart';
 import '../../../core/design/app_spacing.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/barcode_scanner_dialog.dart';
 import '../../../core/widgets/stitch_components.dart';
 import '../../catalogue/data/catalogue_models.dart';
 import '../../catalogue/data/catalogue_repository.dart';
+import '../../catalogue/presentation/products_screen.dart'
+    show ProductEditorDialog, ProductEditorResult;
 import '../data/transaction_models.dart';
 import '../data/transaction_repository.dart';
 
@@ -204,8 +207,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           .read(transactionRepositoryProvider)
           .downloadSaleBill(transaction.id);
       final directory = await getTemporaryDirectory();
-      final filename =
-          'bill-${transaction.billNumber ?? transaction.id}.pdf';
+      final filename = 'bill-${transaction.billNumber ?? transaction.id}.pdf';
       final file = File('${directory.path}/$filename');
       await file.writeAsBytes(bytes, flush: true);
       await SharePlus.instance.share(
@@ -456,9 +458,9 @@ class _TransactionCard extends StatelessWidget {
         ),
         title: Text(
           transaction.billNumber ??
-          (party == null || party.isEmpty
-              ? '${kind.singularTitle} #${transaction.id}'
-              : party),
+              (party == null || party.isEmpty
+                  ? '${kind.singularTitle} #${transaction.id}'
+                  : party),
         ),
         subtitle: Text(
           '${party == null || party.isEmpty ? '${kind.singularTitle} transaction' : party}'
@@ -524,13 +526,14 @@ class _TransactionCard extends StatelessWidget {
                         label: const Text('Bill PDF'),
                       ),
                     TextButton.icon(
-                      onPressed: isSaving ||
+                      onPressed:
+                          isSaving ||
                               (kind == TransactionKind.sale &&
                                   (transaction.amountReceived != null &&
                                       (double.tryParse(
-                                            transaction.amountReceived!,
-                                          ) ??
-                                          0) >
+                                                transaction.amountReceived!,
+                                              ) ??
+                                              0) >
                                           0))
                           ? null
                           : onCancel,
@@ -646,7 +649,7 @@ class _TransactionHeaderEditorDialogState
   );
 }
 
-class _TransactionEditorDialog extends StatefulWidget {
+class _TransactionEditorDialog extends ConsumerStatefulWidget {
   const _TransactionEditorDialog({
     required this.kind,
     required this.products,
@@ -658,15 +661,23 @@ class _TransactionEditorDialog extends StatefulWidget {
   final Map<int, String> stockByProduct;
 
   @override
-  State<_TransactionEditorDialog> createState() =>
+  ConsumerState<_TransactionEditorDialog> createState() =>
       _TransactionEditorDialogState();
 }
 
-class _TransactionEditorDialogState extends State<_TransactionEditorDialog> {
+class _TransactionEditorDialogState
+    extends ConsumerState<_TransactionEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   final _partyController = TextEditingController();
   final List<_LineDraft> _lines = [];
+  late final List<Product> _products;
   DateTime? _date = _today();
+
+  @override
+  void initState() {
+    super.initState();
+    _products = [...widget.products];
+  }
 
   @override
   void dispose() {
@@ -698,6 +709,178 @@ class _TransactionEditorDialogState extends State<_TransactionEditorDialog> {
 
   void _addLine() => setState(() => _lines.add(_LineDraft()));
 
+  Future<BarcodeScanFeedback> _addScannedBarcode(String barcode) async {
+    try {
+      final product = await ref
+          .read(catalogueRepositoryProvider)
+          .getProductByBarcode(barcode);
+      if (!mounted) {
+        return const BarcodeScanFeedback('Sale form is no longer open.');
+      }
+      _addProductToSale(product);
+      return BarcodeScanFeedback('Added ${product.name} to this sale.');
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) {
+        return BarcodeScanFeedback(
+          'Barcode $barcode is not in your shop inventory.',
+          isUnknown: true,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  Future<BarcodeScanFeedback> _registerScannedBarcode(String barcode) async {
+    final repository = ref.read(catalogueRepositoryProvider);
+    Product? existing;
+    try {
+      existing = await repository.getProductByBarcode(
+        barcode,
+        includeInactive: true,
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+    }
+    if (!mounted) {
+      return const BarcodeScanFeedback('Sale form is no longer open.');
+    }
+    if (existing != null) {
+      if (existing.isActive) {
+        _upsertSaleProduct(existing);
+        _addProductToSale(existing);
+        return BarcodeScanFeedback('Added ${existing.name} to this sale.');
+      }
+    }
+
+    final categories = await repository.listCategories();
+    if (!mounted) {
+      return const BarcodeScanFeedback('Sale form is no longer open.');
+    }
+    if (existing != null) {
+      final product = await _editScannedProduct(
+        repository,
+        categories,
+        existing,
+        reactivate: true,
+      );
+      if (product == null || !mounted) {
+        return BarcodeScanFeedback(
+          'Reactivation cancelled for ${existing.name}.',
+          isUnknown: true,
+        );
+      }
+      _upsertSaleProduct(product);
+      _addProductToSale(product);
+      return BarcodeScanFeedback(
+        'Reactivated and added ${product.name} to this sale.',
+      );
+    }
+
+    final result = await showDialog<ProductEditorResult>(
+      context: context,
+      builder: (context) =>
+          ProductEditorDialog(categories: categories, initialBarcode: barcode),
+    );
+    if (result == null || !mounted) {
+      return BarcodeScanFeedback(
+        'Product registration cancelled for $barcode.',
+        isUnknown: true,
+      );
+    }
+
+    final existingProduct = result.existingProduct;
+    final product = existingProduct == null
+        ? await repository.createProduct(result.values!)
+        : await _editScannedProduct(
+            repository,
+            categories,
+            existingProduct,
+            reactivate: !existingProduct.isActive,
+          );
+    if (product == null || !mounted) {
+      return BarcodeScanFeedback(
+        'Product registration cancelled for $barcode.',
+        isUnknown: true,
+      );
+    }
+    _upsertSaleProduct(product);
+    _addProductToSale(product);
+    return BarcodeScanFeedback('Registered and added ${product.name}.');
+  }
+
+  void _upsertSaleProduct(Product product) {
+    final productIndex = _products.indexWhere((item) => item.id == product.id);
+    if (productIndex < 0) {
+      _products.add(product);
+    } else {
+      _products[productIndex] = product;
+    }
+  }
+
+  Future<Product?> _editScannedProduct(
+    CatalogueRepository repository,
+    List<Category> categories,
+    Product existing, {
+    bool reactivate = false,
+  }) async {
+    if (reactivate) {
+      final shouldReactivate = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Product already registered'),
+          content: Text(
+            '${existing.name} is inactive. Edit and reactivate it to add it '
+            'to this sale.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Edit product'),
+            ),
+          ],
+        ),
+      );
+      if (shouldReactivate != true || !mounted) return null;
+    }
+
+    final result = await showDialog<ProductEditorResult>(
+      context: context,
+      builder: (context) =>
+          ProductEditorDialog(categories: categories, product: existing),
+    );
+    if (result?.values == null) return null;
+    final values = Map<String, Object?>.from(result!.values!);
+    if (reactivate) values['is_active'] = true;
+    return repository.updateProduct(existing.id, values);
+  }
+
+  void _addProductToSale(Product product) {
+    final index = _lines.indexWhere((line) => line.productId == product.id);
+    if (index >= 0) {
+      final line = _lines[index];
+      final quantity = (line.quantity ?? 0) + 1;
+      line.quantity = quantity;
+      line.quantityController.value = TextEditingValue(
+        text: quantity.toString(),
+        selection: TextSelection.collapsed(offset: quantity.toString().length),
+      );
+    } else {
+      _lines.add(
+        _LineDraft(
+          productId: product.id,
+          productName: product.name,
+          quantity: 1,
+          rate: num.tryParse(product.sellingPrice),
+        ),
+      );
+    }
+    setState(() {});
+  }
+
   void _removeLine(int index) {
     final line = _lines.removeAt(index);
     line.dispose();
@@ -706,17 +889,15 @@ class _TransactionEditorDialogState extends State<_TransactionEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final amounts = _lines
-        .map((line) => line.amount)
-        .whereType<num>()
-        .toList();
+    final amounts = _lines.map((line) => line.amount).whereType<num>().toList();
     final total = amounts.isEmpty
         ? null
         : amounts.fold<num>(0, (sum, amount) => sum + amount);
+    final width = MediaQuery.sizeOf(context).width;
     return AlertDialog(
       title: Text('New ${widget.kind.singularTitle.toLowerCase()}'),
       content: SizedBox(
-        width: 560,
+        width: width < 608 ? width - 48 : 560,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -737,16 +918,33 @@ class _TransactionEditorDialogState extends State<_TransactionEditorDialog> {
                   _LineFields(
                     key: ObjectKey(_lines[index]),
                     kind: widget.kind,
-                    products: widget.products,
+                    products: _products,
                     stockByProduct: widget.stockByProduct,
                     draft: _lines[index],
                     onChanged: () => setState(() {}),
                     onRemove: () => _removeLine(index),
                   ),
-                TextButton.icon(
-                  onPressed: _addLine,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add product line'),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _addLine,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add product line'),
+                    ),
+                    if (widget.kind == TransactionKind.sale)
+                      OutlinedButton.icon(
+                        onPressed: () => showBarcodeScanner(
+                          context,
+                          onBarcodeDetected: _addScannedBarcode,
+                          onUnknownBarcode: _registerScannedBarcode,
+                        ),
+                        icon: const Icon(Icons.qr_code_scanner_outlined),
+                        label: const Text('Scan barcode'),
+                      ),
+                  ],
                 ),
                 Align(
                   alignment: Alignment.centerRight,
